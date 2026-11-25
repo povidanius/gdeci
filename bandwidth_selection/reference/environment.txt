@@ -1,0 +1,27 @@
+python    3.9.25 CPython
+platform  Linux-6.8.0-138-generic-x86_64-with-glibc2.35
+cpu       Intel(R) Core(TM) i7-7700K CPU @ 4.20GHz (8 logical cores)
+numpy     2.0.2
+scipy     1.13.1
+sklearn   1.6.1
+torch     2.8.0+cu128
+cdt       0.6.0
+pandas    2.3.3
+joblib    1.5.3
+networkx  3.2.1
+numpy BLAS/LAPACK: name: scipy-openblas | openblas configuration: OpenBLAS 0.3.27  USE64BITINT DYNAMIC_ARCH NO_AFFINITY | version: 0.3.27 | name: scipy-openblas | openblas configuration: OpenBLAS 0.3.27  USE64BITINT DYNAMIC_ARCH NO_AFFINITY | version: 0.3.27
+OMP_NUM_THREADS       (unset)
+MKL_NUM_THREADS       (unset)
+OPENBLAS_NUM_THREADS  (unset)
+OPENBLAS_CORETYPE     (unset)
+
+md5 of the code in this folder:
+  effac8f08dead1ae8fdc5b307ff46cf0 bandwidth_config.py
+  10edefc0a99211344640f08718e1919e compare_to_reference.py
+  940c1a4c1cba7963ac6282459246a92b environment_report.py
+  e30cb2858e9f82cb79f5e59465c83c96 lap_nlogn.py
+  612bc156c69ad2babf11307af3200e7a laplacian_causality.py
+  a2487bea4ea5e37979d2c27ab2e0643a run.sh
+  a835b8eab45b03a340989881eaaa63b9 score_reference_pairs.py
+  0edc4206d573dbfdec67cc848289bc25 seed_variability.py
+  d2856efc469949a3d3eb3a8f013aad25 select_bandwidth.py

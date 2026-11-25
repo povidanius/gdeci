@@ -1,0 +1,1138 @@
+{
+  "accuracy_vs_sigma": {
+    "macro12": [
+      0.7520277777777777,
+      0.7586944444444444,
+      0.7685833333333333,
+      0.774361111111111,
+      0.7797499999999999,
+      0.7794166666666665,
+      0.7814999999999999,
+      0.7779722222222222,
+      0.7809722222222222,
+      0.7798055555555558
+    ],
+    "pooled": [
+      0.703580832016851,
+      0.7120063191153239,
+      0.7244339125855713,
+      0.7305423907319641,
+      0.7339125855713534,
+      0.733070036861506,
+      0.7336492890995261,
+      0.7329120589784097,
+      0.7347024749868352,
+      0.7359136387572407
+    ],
+    "s": [
+      0.1,
+      0.2,
+      0.3,
+      0.4,
+      0.5,
+      0.6,
+      0.7,
+      0.8,
+      0.9,
+      1.0
+    ],
+    "tuebingen": [
+      0.6545454545454547,
+      0.6747474747474748,
+      0.6747474747474748,
+      0.6828282828282828,
+      0.6929292929292928,
+      0.6888888888888888,
+      0.6848484848484848,
+      0.6979797979797979,
+      0.7040404040404039,
+      0.7090909090909091
+    ]
+  },
+  "crosschecks": {
+    "table_1b": {
+      "matched_pairs": 1899,
+      "mismatches": 0
+    }
+  },
+  "design": {
+    "ablation_v2_crosscheck_fractions": [
+      0.2,
+      0.3,
+      0.4,
+      0.5,
+      0.6,
+      0.7,
+      0.8,
+      0.9,
+      1.0
+    ],
+    "accuracy_vs_sigma_fractions": [
+      0.1,
+      0.2,
+      0.3,
+      0.4,
+      0.5,
+      0.6,
+      0.7,
+      0.8,
+      0.9,
+      1.0
+    ],
+    "bandwidth_fractions": [
+      0.1,
+      0.2,
+      0.3,
+      0.4,
+      0.5,
+      0.6,
+      0.7,
+      0.8,
+      0.9,
+      1.0
+    ],
+    "bayes_population_range": [
+      0.0,
+      0.08333333333333333
+    ],
+    "bootstrap_repetitions": 10000,
+    "bootstrap_seed": 20270917,
+    "causal_labels_used_for_estimation": false,
+    "component_clipping": false,
+    "datasets": 13,
+    "decision_rule": "strict: forward < reverse; exact ties count as incorrect",
+    "frozen_multiplier": 0.1821,
+    "legacy_comparison": "sigma2_linear",
+    "main_extrapolation": "sigma_linear",
+    "pairs": 1899,
+    "primary_fit_fractions": [
+      0.1,
+      0.2,
+      0.3,
+      0.4,
+      0.5
+    ],
+    "primary_model": "Delta_sigma = E_sigma/M_sigma = B + a*sigma + o(sigma), M including the diagonal",
+    "quadratic_sensitivity_fit_fractions": [
+      0.1,
+      0.2,
+      0.3,
+      0.4,
+      0.5,
+      0.6
+    ],
+    "tie_policy": "random tie-breaking, seeds 0-9 (Table 1(b) protocol); accuracies are means over seeds",
+    "tie_seeds": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ]
+  },
+  "diagnostics": {
+    "bayes_above_uniform_variance_estimates": 0,
+    "direction_estimates": 3798,
+    "lag_bandwidth_at_smallest_fraction": {
+      "1000": 5.335530000000001,
+      "1500": 8.012400000000001
+    },
+    "maximum_bayes_estimate": 0.0818045641461188,
+    "median_small_path_r2": 0.9251719806835721,
+    "minimum_bayes_estimate": -0.0008173736683917006,
+    "negative_bayes_direction_estimates": 30,
+    "negative_smoothness_direction_estimates": 3
+  },
+  "fit_window_sensitivity": [
+    {
+      "bayes_only": 0.6919431279620853,
+      "corrections": 209,
+      "full": 0.7359136387572407,
+      "largest_fitted_fraction": 0.3,
+      "mcnemar_exact_two_sided_p": 2.733551642195581e-06,
+      "median_r2": 0.9560177759462122,
+      "negative_bayes_estimates_seed0": 23,
+      "net_corrections": 86,
+      "points": 3,
+      "smoothness_only": 0.5454976303317536,
+      "spoils": 123
+    },
+    {
+      "bayes_only": 0.6938388625592417,
+      "corrections": 204,
+      "full": 0.7359136387572407,
+      "largest_fitted_fraction": 0.4,
+      "mcnemar_exact_two_sided_p": 8.772219925511562e-06,
+      "median_r2": 0.9336412606535327,
+      "negative_bayes_estimates_seed0": 26,
+      "net_corrections": 81,
+      "points": 4,
+      "smoothness_only": 0.5348077935755661,
+      "spoils": 123
+    },
+    {
+      "bayes_only": 0.6939441811479726,
+      "corrections": 200,
+      "full": 0.7359136387572407,
+      "largest_fitted_fraction": 0.5,
+      "mcnemar_exact_two_sided_p": 1.2183816245354029e-05,
+      "median_r2": 0.9253087996962636,
+      "negative_bayes_estimates_seed0": 30,
+      "net_corrections": 79,
+      "points": 5,
+      "smoothness_only": 0.5262769878883623,
+      "spoils": 121
+    },
+    {
+      "bayes_only": 0.6976303317535545,
+      "corrections": 191,
+      "full": 0.7359136387572407,
+      "largest_fitted_fraction": 0.6,
+      "mcnemar_exact_two_sided_p": 2.9370821228553946e-05,
+      "median_r2": 0.9252707544536602,
+      "negative_bayes_estimates_seed0": 42,
+      "net_corrections": 74,
+      "points": 6,
+      "smoothness_only": 0.5233807266982622,
+      "spoils": 117
+    },
+    {
+      "bayes_only": 0.7004739336492891,
+      "corrections": 187,
+      "full": 0.7359136387572407,
+      "largest_fitted_fraction": 0.7,
+      "mcnemar_exact_two_sided_p": 0.00015649217691275912,
+      "median_r2": 0.930537233340321,
+      "negative_bayes_estimates_seed0": 56,
+      "net_corrections": 67,
+      "points": 7,
+      "smoothness_only": 0.5190100052659294,
+      "spoils": 120
+    },
+    {
+      "bayes_only": 0.7007372301211163,
+      "corrections": 182,
+      "full": 0.7359136387572407,
+      "largest_fitted_fraction": 0.8,
+      "mcnemar_exact_two_sided_p": 0.00020357652711765168,
+      "median_r2": 0.9380019608964563,
+      "negative_bayes_estimates_seed0": 60,
+      "net_corrections": 65,
+      "points": 8,
+      "smoothness_only": 0.5109004739336492,
+      "spoils": 117
+    },
+    {
+      "bayes_only": 0.7026329647182727,
+      "corrections": 181,
+      "full": 0.7359136387572407,
+      "largest_fitted_fraction": 0.9,
+      "mcnemar_exact_two_sided_p": 0.0004106214129933652,
+      "median_r2": 0.9464818502888166,
+      "negative_bayes_estimates_seed0": 70,
+      "net_corrections": 62,
+      "points": 9,
+      "smoothness_only": 0.5083201685097419,
+      "spoils": 119
+    },
+    {
+      "bayes_only": 0.7048446550816219,
+      "corrections": 173,
+      "full": 0.7359136387572407,
+      "largest_fitted_fraction": 1.0,
+      "mcnemar_exact_two_sided_p": 0.0009545089962440873,
+      "median_r2": 0.9535332779442544,
+      "negative_bayes_estimates_seed0": 78,
+      "net_corrections": 57,
+      "points": 10,
+      "smoothness_only": 0.503001579778831,
+      "spoils": 116
+    }
+  ],
+  "hardware": {
+    "numpy": "2.0.2",
+    "platform": "Linux-6.8.0-138-generic-x86_64-with-glibc2.35",
+    "python": "3.9.25"
+  },
+  "main_all_pairs": {
+    "bayes_only": {
+      "accuracy_all": 0.6939441811479726,
+      "accuracy_seed0": 0.6940494997367035,
+      "correct_seed0": 1318,
+      "pairs": 1899,
+      "wilson_95": [
+        0.6729494108322225,
+        0.7143660938744929
+      ]
+    },
+    "corrections": 200,
+    "corrections_mean_over_seeds": 201.1,
+    "full": {
+      "accuracy_all": 0.7359136387572407,
+      "accuracy_seed0": 0.7356503422854134,
+      "correct_seed0": 1397,
+      "pairs": 1899,
+      "wilson_95": [
+        0.7153549132385905,
+        0.7549943088950736
+      ]
+    },
+    "full_minus_bayes_accuracy": 0.04196945760926807,
+    "mcnemar_exact_two_sided_p": 1.2183816245354029e-05,
+    "net_corrections": 79,
+    "smoothness_above_chance_binomial_p": 0.008492228945015452,
+    "smoothness_only": {
+      "accuracy_all": 0.5262769878883623,
+      "accuracy_seed0": 0.5276461295418642,
+      "correct_seed0": 1002,
+      "pairs": 1899,
+      "wilson_95": [
+        0.505159079140092,
+        0.5500215558588297
+      ]
+    },
+    "spoils": 121,
+    "spoils_mean_over_seeds": 121.4,
+    "stratified_bootstrap_macro12": {
+      "bootstrap_probability_positive": 1.0,
+      "ci_95": [
+        0.019416666666666648,
+        0.059194444444444445
+      ],
+      "estimate": 0.039472222222222235,
+      "repetitions": 10000
+    },
+    "stratified_bootstrap_pooled_all": {
+      "bootstrap_probability_positive": 1.0,
+      "ci_95": [
+        0.023591363875724063,
+        0.06029620853080566
+      ],
+      "estimate": 0.041969457609268054,
+      "repetitions": 10000
+    },
+    "suite_level_sign_test": {
+      "negative": 4,
+      "one_sided_p": 0.2744140625,
+      "positive": 7,
+      "ties": 2
+    }
+  },
+  "main_macro12": {
+    "bayes_only": 0.7403333333333334,
+    "full": 0.7798055555555558,
+    "smoothness_only": 0.5286388888888889,
+    "suite_level_sign_test": {
+      "negative": 4,
+      "one_sided_p": 0.376953125,
+      "positive": 6,
+      "ties": 2
+    }
+  },
+  "main_synthetic_1800": {
+    "bayes_only": {
+      "accuracy_all": 0.6962222222222223,
+      "accuracy_seed0": 0.6966666666666667,
+      "correct_seed0": 1254,
+      "pairs": 1800,
+      "wilson_95": [
+        0.6750297639378003,
+        0.7174659271540723
+      ]
+    },
+    "corrections": 188,
+    "corrections_mean_over_seeds": 187.9,
+    "full": {
+      "accuracy_all": 0.7373888888888889,
+      "accuracy_seed0": 0.7372222222222222,
+      "correct_seed0": 1327,
+      "pairs": 1800,
+      "wilson_95": [
+        0.716399231981599,
+        0.7570348360868462
+      ]
+    },
+    "full_minus_bayes_accuracy": 0.041166666666666574,
+    "mcnemar_exact_two_sided_p": 3.2528486041952194e-05,
+    "net_corrections": 73,
+    "smoothness_above_chance_binomial_p": 0.005087544675889992,
+    "smoothness_only": {
+      "accuracy_all": 0.5306111111111111,
+      "accuracy_seed0": 0.5305555555555556,
+      "correct_seed0": 955,
+      "pairs": 1800,
+      "wilson_95": [
+        0.5074597293651079,
+        0.553521239589844
+      ]
+    },
+    "spoils": 115,
+    "spoils_mean_over_seeds": 113.8
+  },
+  "per_dataset": {
+    "AN": {
+      "bayes_only": {
+        "accuracy_all": 1.0,
+        "accuracy_seed0": 1.0,
+        "correct_seed0": 100,
+        "pairs": 100,
+        "wilson_95": [
+          0.9630065017930143,
+          1.0
+        ]
+      },
+      "corrections": 0,
+      "corrections_mean_over_seeds": 0.0,
+      "full": {
+        "accuracy_all": 1.0,
+        "accuracy_seed0": 1.0,
+        "correct_seed0": 100,
+        "pairs": 100,
+        "wilson_95": [
+          0.9630065017930143,
+          1.0
+        ]
+      },
+      "full_minus_bayes_accuracy": 0.0,
+      "mcnemar_exact_two_sided_p": 1.0,
+      "net_corrections": 0,
+      "smoothness_above_chance_binomial_p": 0.9999999999692609,
+      "smoothness_only": {
+        "accuracy_all": 0.19,
+        "accuracy_seed0": 0.19,
+        "correct_seed0": 19,
+        "pairs": 100,
+        "wilson_95": [
+          0.12514751509768735,
+          0.27778845379064376
+        ]
+      },
+      "spoils": 0,
+      "spoils_mean_over_seeds": 0.0
+    },
+    "AN-s": {
+      "bayes_only": {
+        "accuracy_all": 0.68,
+        "accuracy_seed0": 0.68,
+        "correct_seed0": 68,
+        "pairs": 100,
+        "wilson_95": [
+          0.5833738138954762,
+          0.7633085267500092
+        ]
+      },
+      "corrections": 27,
+      "corrections_mean_over_seeds": 27.0,
+      "full": {
+        "accuracy_all": 0.93,
+        "accuracy_seed0": 0.93,
+        "correct_seed0": 93,
+        "pairs": 100,
+        "wilson_95": [
+          0.8625048526092651,
+          0.9656807389327273
+        ]
+      },
+      "full_minus_bayes_accuracy": 0.25,
+      "mcnemar_exact_two_sided_p": 1.6242265701293945e-06,
+      "net_corrections": 25,
+      "smoothness_above_chance_binomial_p": 2.756790387925026e-08,
+      "smoothness_only": {
+        "accuracy_all": 0.77,
+        "accuracy_seed0": 0.77,
+        "correct_seed0": 77,
+        "pairs": 100,
+        "wilson_95": [
+          0.6784561697712622,
+          0.8415673411969654
+        ]
+      },
+      "spoils": 2,
+      "spoils_mean_over_seeds": 2.0
+    },
+    "Cha": {
+      "bayes_only": {
+        "accuracy_all": 0.4973333333333333,
+        "accuracy_seed0": 0.5,
+        "correct_seed0": 150,
+        "pairs": 300,
+        "wilson_95": [
+          0.4437795161339169,
+          0.5562204838660831
+        ]
+      },
+      "corrections": 25,
+      "corrections_mean_over_seeds": 24.9,
+      "full": {
+        "accuracy_all": 0.4793333333333334,
+        "accuracy_seed0": 0.48,
+        "correct_seed0": 144,
+        "pairs": 300,
+        "wilson_95": [
+          0.42407680086272237,
+          0.5364289179862594
+        ]
+      },
+      "full_minus_bayes_accuracy": -0.017999999999999905,
+      "mcnemar_exact_two_sided_p": 0.5044037600228255,
+      "net_corrections": -6,
+      "smoothness_above_chance_binomial_p": 0.9837546230189789,
+      "smoothness_only": {
+        "accuracy_all": 0.4403333333333333,
+        "accuracy_seed0": 0.44,
+        "correct_seed0": 132,
+        "pairs": 300,
+        "wilson_95": [
+          0.38493919498482354,
+          0.49657796156212186
+        ]
+      },
+      "spoils": 31,
+      "spoils_mean_over_seeds": 30.299999999999997
+    },
+    "LS": {
+      "bayes_only": {
+        "accuracy_all": 1.0,
+        "accuracy_seed0": 1.0,
+        "correct_seed0": 100,
+        "pairs": 100,
+        "wilson_95": [
+          0.9630065017930143,
+          1.0
+        ]
+      },
+      "corrections": 0,
+      "corrections_mean_over_seeds": 0.0,
+      "full": {
+        "accuracy_all": 1.0,
+        "accuracy_seed0": 1.0,
+        "correct_seed0": 100,
+        "pairs": 100,
+        "wilson_95": [
+          0.9630065017930143,
+          1.0
+        ]
+      },
+      "full_minus_bayes_accuracy": 0.0,
+      "mcnemar_exact_two_sided_p": 1.0,
+      "net_corrections": 0,
+      "smoothness_above_chance_binomial_p": 0.9999976537936937,
+      "smoothness_only": {
+        "accuracy_all": 0.28,
+        "accuracy_seed0": 0.28,
+        "correct_seed0": 28,
+        "pairs": 100,
+        "wilson_95": [
+          0.20139685211186212,
+          0.3748802870992116
+        ]
+      },
+      "spoils": 0,
+      "spoils_mean_over_seeds": 0.0
+    },
+    "LS-s": {
+      "bayes_only": {
+        "accuracy_all": 0.85,
+        "accuracy_seed0": 0.85,
+        "correct_seed0": 85,
+        "pairs": 100,
+        "wilson_95": [
+          0.7671644040916763,
+          0.9069401471634337
+        ]
+      },
+      "corrections": 4,
+      "corrections_mean_over_seeds": 4.0,
+      "full": {
+        "accuracy_all": 0.8,
+        "accuracy_seed0": 0.8,
+        "correct_seed0": 80,
+        "pairs": 100,
+        "wilson_95": [
+          0.7111708344068411,
+          0.8666330666689676
+        ]
+      },
+      "full_minus_bayes_accuracy": -0.04999999999999993,
+      "mcnemar_exact_two_sided_p": 0.266845703125,
+      "net_corrections": -5,
+      "smoothness_above_chance_binomial_p": 0.01048936783892586,
+      "smoothness_only": {
+        "accuracy_all": 0.62,
+        "accuracy_seed0": 0.62,
+        "correct_seed0": 62,
+        "pairs": 100,
+        "wilson_95": [
+          0.5220975529551107,
+          0.7090240074752127
+        ]
+      },
+      "spoils": 9,
+      "spoils_mean_over_seeds": 9.0
+    },
+    "MN-U": {
+      "bayes_only": {
+        "accuracy_all": 0.85,
+        "accuracy_seed0": 0.85,
+        "correct_seed0": 85,
+        "pairs": 100,
+        "wilson_95": [
+          0.7671644040916763,
+          0.9069401471634337
+        ]
+      },
+      "corrections": 15,
+      "corrections_mean_over_seeds": 15.0,
+      "full": {
+        "accuracy_all": 1.0,
+        "accuracy_seed0": 1.0,
+        "correct_seed0": 100,
+        "pairs": 100,
+        "wilson_95": [
+          0.9630065017930143,
+          1.0
+        ]
+      },
+      "full_minus_bayes_accuracy": 0.15000000000000002,
+      "mcnemar_exact_two_sided_p": 6.103515625e-05,
+      "net_corrections": 15,
+      "smoothness_above_chance_binomial_p": 7.888609052210118e-31,
+      "smoothness_only": {
+        "accuracy_all": 1.0,
+        "accuracy_seed0": 1.0,
+        "correct_seed0": 100,
+        "pairs": 100,
+        "wilson_95": [
+          0.9630065017930143,
+          1.0
+        ]
+      },
+      "spoils": 0,
+      "spoils_mean_over_seeds": 0.0
+    },
+    "Multi": {
+      "bayes_only": {
+        "accuracy_all": 0.52,
+        "accuracy_seed0": 0.52,
+        "correct_seed0": 156,
+        "pairs": 300,
+        "wilson_95": [
+          0.4635710820137406,
+          0.5759231991372775
+        ]
+      },
+      "corrections": 46,
+      "corrections_mean_over_seeds": 46.0,
+      "full": {
+        "accuracy_all": 0.6633333333333333,
+        "accuracy_seed0": 0.6633333333333333,
+        "correct_seed0": 199,
+        "pairs": 300,
+        "wilson_95": [
+          0.6080919973085686,
+          0.7144446320914131
+        ]
+      },
+      "full_minus_bayes_accuracy": 0.1433333333333333,
+      "mcnemar_exact_two_sided_p": 6.981082378842984e-11,
+      "net_corrections": 43,
+      "smoothness_above_chance_binomial_p": 4.7573161725675423e-14,
+      "smoothness_only": {
+        "accuracy_all": 0.7133333333333334,
+        "accuracy_seed0": 0.7133333333333334,
+        "correct_seed0": 214,
+        "pairs": 300,
+        "wilson_95": [
+          0.6597183711272249,
+          0.7615539611503023
+        ]
+      },
+      "spoils": 3,
+      "spoils_mean_over_seeds": 3.0
+    },
+    "Net": {
+      "bayes_only": {
+        "accuracy_all": 0.8066666666666666,
+        "accuracy_seed0": 0.8066666666666666,
+        "correct_seed0": 242,
+        "pairs": 300,
+        "wilson_95": [
+          0.7582162445043988,
+          0.8473627331445462
+        ]
+      },
+      "corrections": 31,
+      "corrections_mean_over_seeds": 31.0,
+      "full": {
+        "accuracy_all": 0.815,
+        "accuracy_seed0": 0.8133333333333334,
+        "correct_seed0": 244,
+        "pairs": 300,
+        "wilson_95": [
+          0.7653812201652491,
+          0.8533625178673686
+        ]
+      },
+      "full_minus_bayes_accuracy": 0.008333333333333304,
+      "mcnemar_exact_two_sided_p": 0.8974218269914307,
+      "net_corrections": 2,
+      "smoothness_above_chance_binomial_p": 0.9633440237005766,
+      "smoothness_only": {
+        "accuracy_all": 0.45,
+        "accuracy_seed0": 0.45,
+        "correct_seed0": 135,
+        "pairs": 300,
+        "wilson_95": [
+          0.394689901646408,
+          0.5065743954760465
+        ]
+      },
+      "spoils": 29,
+      "spoils_mean_over_seeds": 28.5
+    },
+    "SIM": {
+      "bayes_only": {
+        "accuracy_all": 0.61,
+        "accuracy_seed0": 0.61,
+        "correct_seed0": 61,
+        "pairs": 100,
+        "wilson_95": [
+          0.5120301704584073,
+          0.6998312599360558
+        ]
+      },
+      "corrections": 13,
+      "corrections_mean_over_seeds": 13.0,
+      "full": {
+        "accuracy_all": 0.64,
+        "accuracy_seed0": 0.64,
+        "correct_seed0": 64,
+        "pairs": 100,
+        "wilson_95": [
+          0.5423540245160874,
+          0.7272877959859567
+        ]
+      },
+      "full_minus_bayes_accuracy": 0.030000000000000027,
+      "mcnemar_exact_two_sided_p": 0.6776394844055176,
+      "net_corrections": 3,
+      "smoothness_above_chance_binomial_p": 0.5397946186935895,
+      "smoothness_only": {
+        "accuracy_all": 0.5,
+        "accuracy_seed0": 0.5,
+        "correct_seed0": 50,
+        "pairs": 100,
+        "wilson_95": [
+          0.4038315303659956,
+          0.5961684696340044
+        ]
+      },
+      "spoils": 10,
+      "spoils_mean_over_seeds": 10.0
+    },
+    "SIM-G": {
+      "bayes_only": {
+        "accuracy_all": 0.64,
+        "accuracy_seed0": 0.64,
+        "correct_seed0": 64,
+        "pairs": 100,
+        "wilson_95": [
+          0.5423540245160874,
+          0.7272877959859567
+        ]
+      },
+      "corrections": 11,
+      "corrections_mean_over_seeds": 11.0,
+      "full": {
+        "accuracy_all": 0.59,
+        "accuracy_seed0": 0.59,
+        "correct_seed0": 59,
+        "pairs": 100,
+        "wilson_95": [
+          0.4920143005341078,
+          0.6813268697886348
+        ]
+      },
+      "full_minus_bayes_accuracy": -0.050000000000000044,
+      "mcnemar_exact_two_sided_p": 0.44206833839416504,
+      "net_corrections": -5,
+      "smoothness_above_chance_binomial_p": 0.8643734879630823,
+      "smoothness_only": {
+        "accuracy_all": 0.45,
+        "accuracy_seed0": 0.45,
+        "correct_seed0": 45,
+        "pairs": 100,
+        "wilson_95": [
+          0.3561453797951198,
+          0.5475539700255787
+        ]
+      },
+      "spoils": 16,
+      "spoils_mean_over_seeds": 16.0
+    },
+    "SIM-c": {
+      "bayes_only": {
+        "accuracy_all": 0.64,
+        "accuracy_seed0": 0.64,
+        "correct_seed0": 64,
+        "pairs": 100,
+        "wilson_95": [
+          0.5423540245160874,
+          0.7272877959859567
+        ]
+      },
+      "corrections": 8,
+      "corrections_mean_over_seeds": 8.0,
+      "full": {
+        "accuracy_all": 0.66,
+        "accuracy_seed0": 0.66,
+        "correct_seed0": 66,
+        "pairs": 100,
+        "wilson_95": [
+          0.5627772885472462,
+          0.7453847920265184
+        ]
+      },
+      "full_minus_bayes_accuracy": 0.020000000000000018,
+      "mcnemar_exact_two_sided_p": 0.79052734375,
+      "net_corrections": 2,
+      "smoothness_above_chance_binomial_p": 0.30864970679462606,
+      "smoothness_only": {
+        "accuracy_all": 0.53,
+        "accuracy_seed0": 0.53,
+        "correct_seed0": 53,
+        "pairs": 100,
+        "wilson_95": [
+          0.4328885697009936,
+          0.6248918204065872
+        ]
+      },
+      "spoils": 6,
+      "spoils_mean_over_seeds": 6.0
+    },
+    "SIM-ln": {
+      "bayes_only": {
+        "accuracy_all": 0.79,
+        "accuracy_seed0": 0.79,
+        "correct_seed0": 79,
+        "pairs": 100,
+        "wilson_95": [
+          0.7002003116591013,
+          0.858343459380847
+        ]
+      },
+      "corrections": 8,
+      "corrections_mean_over_seeds": 8.0,
+      "full": {
+        "accuracy_all": 0.78,
+        "accuracy_seed0": 0.78,
+        "correct_seed0": 78,
+        "pairs": 100,
+        "wilson_95": [
+          0.6892964648501421,
+          0.8499871761539459
+        ]
+      },
+      "full_minus_bayes_accuracy": -0.010000000000000009,
+      "mcnemar_exact_two_sided_p": 1.0,
+      "net_corrections": -1,
+      "smoothness_above_chance_binomial_p": 0.9823998998911476,
+      "smoothness_only": {
+        "accuracy_all": 0.4,
+        "accuracy_seed0": 0.4,
+        "correct_seed0": 40,
+        "pairs": 100,
+        "wilson_95": [
+          0.3094012864324589,
+          0.4979974132089382
+        ]
+      },
+      "spoils": 9,
+      "spoils_mean_over_seeds": 9.0
+    },
+    "Tuebingen": {
+      "bayes_only": {
+        "accuracy_all": 0.6525252525252525,
+        "accuracy_seed0": 0.6464646464646465,
+        "correct_seed0": 64,
+        "pairs": 99,
+        "wilson_95": [
+          0.5484359722410153,
+          0.7335514706886113
+        ]
+      },
+      "corrections": 12,
+      "corrections_mean_over_seeds": 13.200000000000001,
+      "full": {
+        "accuracy_all": 0.7090909090909091,
+        "accuracy_seed0": 0.7070707070707071,
+        "correct_seed0": 70,
+        "pairs": 99,
+        "wilson_95": [
+          0.6110382270180278,
+          0.7876336750548921
+        ]
+      },
+      "full_minus_bayes_accuracy": 0.0565656565656566,
+      "mcnemar_exact_two_sided_p": 0.237884521484375,
+      "net_corrections": 6,
+      "smoothness_above_chance_binomial_p": 0.7266432582005935,
+      "smoothness_only": {
+        "accuracy_all": 0.4474747474747475,
+        "accuracy_seed0": 0.47474747474747475,
+        "correct_seed0": 47,
+        "pairs": 99,
+        "wilson_95": [
+          0.37917455773475883,
+          0.5722069176222022
+        ]
+      },
+      "spoils": 6,
+      "spoils_mean_over_seeds": 7.6
+    }
+  },
+  "specifications": {
+    "pilot": {
+      "bayes_only": {
+        "accuracy_all": 0.703580832016851,
+        "accuracy_seed0": 0.7024749868351764,
+        "correct_seed0": 1334,
+        "pairs": 1899,
+        "wilson_95": [
+          0.6815210508946935,
+          0.7226114092402648
+        ]
+      },
+      "corrections": 175,
+      "corrections_mean_over_seeds": 175.1,
+      "full": {
+        "accuracy_all": 0.7359136387572407,
+        "accuracy_seed0": 0.7356503422854134,
+        "correct_seed0": 1397,
+        "pairs": 1899,
+        "wilson_95": [
+          0.7153549132385905,
+          0.7549943088950736
+        ]
+      },
+      "full_minus_bayes_accuracy": 0.03233280674038974,
+      "mcnemar_exact_two_sided_p": 0.00023958728061946043,
+      "net_corrections": 63,
+      "smoothness_above_chance_binomial_p": 0.0050736986133243,
+      "smoothness_only": {
+        "accuracy_all": 0.5283833596629806,
+        "accuracy_seed0": 0.5297525013164823,
+        "correct_seed0": 1006,
+        "pairs": 1899,
+        "wilson_95": [
+          0.5072666288435959,
+          0.5521182450123863
+        ]
+      },
+      "spoils": 112,
+      "spoils_mean_over_seeds": 113.7,
+      "stratified_bootstrap_macro12": {
+        "bootstrap_probability_positive": 0.9983,
+        "ci_95": [
+          0.009000000000000008,
+          0.046305555555555544
+        ],
+        "estimate": 0.0277777777777778,
+        "repetitions": 10000
+      },
+      "stratified_bootstrap_pooled_all": {
+        "bootstrap_probability_positive": 0.9999,
+        "ci_95": [
+          0.015006582411795654,
+          0.04950105318588731
+        ],
+        "estimate": 0.03233280674038967,
+        "repetitions": 10000
+      }
+    },
+    "sigma2_linear": {
+      "bayes_only": {
+        "accuracy_all": 0.7070036861506055,
+        "accuracy_seed0": 0.7061611374407583,
+        "correct_seed0": 1341,
+        "pairs": 1899,
+        "wilson_95": [
+          0.6852737491327708,
+          0.7262161290020436
+        ]
+      },
+      "corrections": 165,
+      "corrections_mean_over_seeds": 165.6,
+      "full": {
+        "accuracy_all": 0.7359136387572407,
+        "accuracy_seed0": 0.7356503422854134,
+        "correct_seed0": 1397,
+        "pairs": 1899,
+        "wilson_95": [
+          0.7153549132385905,
+          0.7549943088950736
+        ]
+      },
+      "full_minus_bayes_accuracy": 0.028909952606635203,
+      "mcnemar_exact_two_sided_p": 0.000859251770803331,
+      "net_corrections": 56,
+      "smoothness_above_chance_binomial_p": 0.07095413283788768,
+      "smoothness_only": {
+        "accuracy_all": 0.5167983149025803,
+        "accuracy_seed0": 0.517114270668773,
+        "correct_seed0": 982,
+        "pairs": 1899,
+        "wilson_95": [
+          0.4946273214507136,
+          0.5395321192629046
+        ]
+      },
+      "spoils": 109,
+      "spoils_mean_over_seeds": 110.7,
+      "stratified_bootstrap_macro12": {
+        "bootstrap_probability_positive": 0.9959,
+        "ci_95": [
+          0.006444444444444464,
+          0.04352777777777777
+        ],
+        "estimate": 0.02500000000000001,
+        "repetitions": 10000
+      },
+      "stratified_bootstrap_pooled_all": {
+        "bootstrap_probability_positive": 0.9997,
+        "ci_95": [
+          0.01184834123222748,
+          0.0456556082148499
+        ],
+        "estimate": 0.02890995260663508,
+        "repetitions": 10000
+      }
+    },
+    "sigma_linear": {
+      "bayes_only": {
+        "accuracy_all": 0.6939441811479726,
+        "accuracy_seed0": 0.6940494997367035,
+        "correct_seed0": 1318,
+        "pairs": 1899,
+        "wilson_95": [
+          0.6729494108322225,
+          0.7143660938744929
+        ]
+      },
+      "corrections": 200,
+      "corrections_mean_over_seeds": 201.1,
+      "full": {
+        "accuracy_all": 0.7359136387572407,
+        "accuracy_seed0": 0.7356503422854134,
+        "correct_seed0": 1397,
+        "pairs": 1899,
+        "wilson_95": [
+          0.7153549132385905,
+          0.7549943088950736
+        ]
+      },
+      "full_minus_bayes_accuracy": 0.04196945760926807,
+      "mcnemar_exact_two_sided_p": 1.2183816245354029e-05,
+      "net_corrections": 79,
+      "smoothness_above_chance_binomial_p": 0.008492228945015452,
+      "smoothness_only": {
+        "accuracy_all": 0.5262769878883623,
+        "accuracy_seed0": 0.5276461295418642,
+        "correct_seed0": 1002,
+        "pairs": 1899,
+        "wilson_95": [
+          0.505159079140092,
+          0.5500215558588297
+        ]
+      },
+      "spoils": 121,
+      "spoils_mean_over_seeds": 121.4,
+      "stratified_bootstrap_macro12": {
+        "bootstrap_probability_positive": 1.0,
+        "ci_95": [
+          0.019416666666666648,
+          0.059194444444444445
+        ],
+        "estimate": 0.039472222222222235,
+        "repetitions": 10000
+      },
+      "stratified_bootstrap_pooled_all": {
+        "bootstrap_probability_positive": 1.0,
+        "ci_95": [
+          0.023591363875724063,
+          0.06029620853080566
+        ],
+        "estimate": 0.041969457609268054,
+        "repetitions": 10000
+      }
+    },
+    "sigma_quadratic": {
+      "bayes_only": {
+        "accuracy_all": 0.6928909952606634,
+        "accuracy_seed0": 0.6919431279620853,
+        "correct_seed0": 1314,
+        "pairs": 1899,
+        "wilson_95": [
+          0.6708077783565146,
+          0.7123034874931403
+        ]
+      },
+      "corrections": 213,
+      "corrections_mean_over_seeds": 212.6,
+      "full": {
+        "accuracy_all": 0.7359136387572407,
+        "accuracy_seed0": 0.7356503422854134,
+        "correct_seed0": 1397,
+        "pairs": 1899,
+        "wilson_95": [
+          0.7153549132385905,
+          0.7549943088950736
+        ]
+      },
+      "full_minus_bayes_accuracy": 0.04302264349657725,
+      "mcnemar_exact_two_sided_p": 8.666499871343411e-06,
+      "net_corrections": 83,
+      "smoothness_above_chance_binomial_p": 1.1134811822543455e-06,
+      "smoothness_only": {
+        "accuracy_all": 0.5515534491837809,
+        "accuracy_seed0": 0.5545023696682464,
+        "correct_seed0": 1053,
+        "pairs": 1899,
+        "wilson_95": [
+          0.5320603997074382,
+          0.5767242807190069
+        ]
+      },
+      "spoils": 130,
+      "spoils_mean_over_seeds": 130.9,
+      "stratified_bootstrap_macro12": {
+        "bootstrap_probability_positive": 1.0,
+        "ci_95": [
+          0.02127708333333334,
+          0.06269513888888889
+        ],
+        "estimate": 0.04205555555555557,
+        "repetitions": 10000
+      },
+      "stratified_bootstrap_pooled_all": {
+        "bootstrap_probability_positive": 1.0,
+        "ci_95": [
+          0.024486571879936816,
+          0.06171800947867297
+        ],
+        "estimate": 0.04302264349657715,
+        "repetitions": 10000
+      }
+    }
+  },
+  "tuebingen_weighted": {
+    "bayes_only": 0.6254933390425913,
+    "full": 0.7066530696182027,
+    "smoothness_only": 0.46105544271632964
+  }
+}

@@ -12,11 +12,10 @@ depends on y only through the differences y_i - y_j, so L 1 = 0 and the decision
 is invariant to negating either variable.
 
 A single Gaussian bandwidth is used everywhere; no multi-scale kernel and no
-aggregation.  The multiplier is the one frozen in the paper, selected on 300
-Causal Discovery Toolbox pairs disjoint from every benchmark here:
-
-    m = 0.05535   under standardization
-    m = 0.07362   under the rank transform
+aggregation.  The multipliers are the frozen ones in ../bandwidth.json, selected
+by ../select_bandwidth.py on 300 Causal Discovery Toolbox pairs disjoint from
+every benchmark here: one under standardization, one under the rank transform.
+Both are recorded in every output row (columns m_std, m_rank).
 
 Under the rank transform, ties are broken at random and the Lap^unif decision is
 averaged over the fixed seeds TIE_SEEDS (column `unif_correct`), exactly as in
@@ -37,11 +36,12 @@ from scipy.stats import rankdata
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from laplacian_causality import _energy_and_mass, median_bandwidth, mean_distance
 from lap_nlogn import rank_grid
+from bandwidth_config import load_multiplier
 
 import datasets as D
 
-M_STD = 0.05535        # frozen multiplier, standardized marginals
-M_RANK = 0.07362       # frozen multiplier, rank transform
+M_STD = load_multiplier('std')       # frozen multiplier, standardized marginals
+M_RANK = load_multiplier('rank')     # frozen multiplier, rank transform
 # Tie-breaking seeds for the rank transform, the same as run_nlogn.sh.  Fixed in
 # advance, not selected on accuracy.
 TIE_SEEDS = tuple(range(10))
@@ -126,6 +126,7 @@ def main():
             rf, nf, rb, nb = both_directions(xr, yr, M_RANK)
             rows.append(dict(
                 benchmark=name, pair_id=pid, n=len(cause), weight=weight,
+                m_std=M_STD, m_rank=M_RANK,
                 E_std_fwd=ef, M_std_fwd=mf, E_std_bwd=eb, M_std_bwd=mb,
                 E_unif_fwd=rf, M_unif_fwd=nf, E_unif_bwd=rb, M_unif_bwd=nb,
                 unif_correct=unif_over_seeds(cause, effect, M_RANK),

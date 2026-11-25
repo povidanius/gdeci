@@ -3,7 +3,7 @@
 Point estimates are computed from the per-pair outputs in the repository, not
 transcribed, so the figure cannot drift from the benchmark it illustrates:
 
-    GDECI, EdgeMass   loci_dataset_benchmark/results/per_pair.csv  (run_benchmark.py)
+    GDECI             loci_dataset_benchmark/results/per_pair.csv  (run_benchmark.py)
     QCCD, GRCI, CAM,  loci/baseline_results/*.tab -- the LOCI authors' released
     IGCI, IGCI_G,     per-pair scores, rescored with that repository's own rule
     RESIT, RESIT_std
@@ -59,7 +59,7 @@ RERUN_ROWS = [("LOCI", os.path.join("results_loci", "loci.csv"), "loci"),
               ("RECI", os.path.join("results", "reci.csv"), "reci"),
               ("QPE-k", os.path.join("results", "qpek.csv"), "qpek")]
 # Display label -> column of make_table.decisions(per_pair).
-OURS_ROWS = [("GDECI", "Lap_unif"), ("EdgeMass (control)", "EdgeMass")]
+OURS_ROWS = [("GDECI", "Lap_unif")]
 
 
 def per_pair_correctness():

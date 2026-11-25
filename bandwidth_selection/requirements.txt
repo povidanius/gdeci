@@ -1,0 +1,13 @@
+# Versions of the reference run (Python 3.9.25, Linux x86_64, pip wheels).
+# The generated pairs depend on numpy, scikit-learn and torch through CDT's
+# random draws, and on the BLAS/LAPACK numpy uses (here the OpenBLAS 0.3.27
+# bundled with the numpy wheel) through the SVD in CDT's Gaussian-process
+# mechanisms.  Install exactly these to try to reproduce the reference pairs bit for bit.
+numpy==2.0.2
+scipy==1.13.1
+scikit-learn==1.6.1
+pandas==2.3.3
+joblib==1.5.3
+networkx==3.2.1
+torch==2.8.0
+cdt==0.6.0

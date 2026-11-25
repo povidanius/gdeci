@@ -71,9 +71,10 @@ WHAT IT COMPUTES
       sym    variant :  S = y^T (I - D^-1/2 W D^-1/2) y / M
 
   Decide X -> Y when the forward score is the smaller of the two.  The
-  multiplier is m = 0.07362, the value frozen in the paper; it was selected on a
-  disjoint synthetic generator and is not re-selected here.  Pass --m to change
-  it, but note that any such number is then no longer held out.
+  multiplier m is the rank-transform value frozen in bandwidth.json, written by
+  select_bandwidth.py from 300 synthetic CDT pairs disjoint from every benchmark;
+  it is not re-selected here.  Pass --m to change it, but note that any such
+  number is then no longer held out.
 
 
 --------------------------------------------------------------------------------

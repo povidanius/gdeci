@@ -280,8 +280,9 @@ def verify(m, n_pairs, max_n=4000):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
-    ap.add_argument('--m', type=float, default=0.07362,
-                    help='frozen bandwidth multiplier (default: the frozen value)')
+    ap.add_argument('--m', type=float, default=None,
+                    help='bandwidth multiplier (default: the frozen rank-transform '
+                         'value from bandwidth.json)')
     ap.add_argument('--seeds', default='0', help='comma-separated tie-breaking seeds')
     ap.add_argument('--jobs', type=int, default=max(1, (os.cpu_count() or 2) - 1))
     ap.add_argument('--out', default='results_nlogn.csv')
@@ -290,6 +291,9 @@ def main():
     ap.add_argument('--bench', type=int, metavar='N', default=0,
                     help='time a single pair of size N and exit')
     args = ap.parse_args()
+    if args.m is None:
+        from bandwidth_config import load_multiplier
+        args.m = load_multiplier('rank')
 
     if args.verify:
         sys.exit(0 if verify(args.m, args.verify) else 1)

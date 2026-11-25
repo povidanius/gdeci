@@ -7,15 +7,17 @@ Timing a method needs its code, not its published per-pair outputs.  Of the
 fifteen columns of the paper's table, these have a runnable implementation in
 this repository or in the installed environment:
 
-    Lap^unif / Lap^std / EdgeMass   lap_nlogn.py (O(n log n)) and
-                                    laplacian_causality.py (direct O(n^2));
-                                    EdgeMass is the same kernel pass as the
-                                    energy, so it has no separate cost
+    Lap^unif / Lap^std              lap_nlogn.py (O(n log n)) and
+                                    laplacian_causality.py (direct O(n^2))
     RECI                            cdt.causality.pairwise.RECI, as shipped
     RECI_poly                        RECIPoly, loci_dataset_benchmark/run_reci_poly.py
     IGCI, IGCI_G                    cdt.causality.pairwise.IGCI, the two reference
                                     measures ('uniform' and 'gaussian')
     QPE-k                           qpe_cd/qpek.py (submodule)
+    HECI, HECI_std                  heci-v20220729/HECI_supplementary_upload/HECI.py,
+                                    the authors' code, standardize=False / True
+    ROCHE                           roche-src/causa/roche.py (github.com/
+                                    quangdzuytran/ROCHE, commit bed79bd)
     LOCI                            loci/causa/loci.py (vendored)
 
 and these do not, so they are reported as not measurable rather than estimated:
@@ -88,7 +90,9 @@ sys.path.insert(0, os.path.join(HERE, 'loci'))
 sys.path.insert(0, os.path.join(HERE, 'qpe_cd'))
 sys.path.insert(0, os.path.join(HERE, 'loci_dataset_benchmark'))
 
-M_RANK = 0.07362                 # frozen multiplier, rank transform
+from bandwidth_config import load_multiplier
+
+M_RANK = load_multiplier('rank')  # frozen multiplier, rank transform
 SCRATCH = os.environ.get('TMPDIR') or '/tmp'      # where pairs are handed to R
 SIZES = [100, 200, 500, 1000, 2000, 5000, 10000, 20000, 50000,
          100000, 200000, 500000, 1000000]
@@ -104,6 +108,8 @@ C_QCCD = '#008300'
 C_RESIT = '#e87ba4'
 C_CAM = '#4a3aa7'
 C_GRCI = '#7c5b00'       # a darker step of the yellow ramp, distinct from IGCI
+C_HECI = '#0d8fa8'       # teal, between the blue and green slots
+C_ROCHE = '#3f3d3a'      # near-black; ROCHE is the one remaining method
 INK = '#0b0b0b'
 INK2 = '#52514e'
 INK3 = '#8a8984'
@@ -357,12 +363,64 @@ def build_r(method):
     return call, f'R, {os.path.basename(os.path.dirname(os.path.dirname(rscript)))} env'
 
 
-def build_heci():
-    from causa.heci import HECI
-    return (lambda x, y: HECI(x, y)[0]), 'vendored with LOCI, not in the table'
+HECI_DIR = os.path.join(HERE, 'heci-v20220729', 'HECI_supplementary_upload')
 
 
-def methods(with_heci=False):
+def build_heci(standardize):
+    """The authors' HECI.py (20 bins), as run by loci_dataset_benchmark/run_heci.py."""
+    sys.path.insert(0, HECI_DIR)
+    from HECI import HECI
+    return (lambda x, y: HECI(x, y, standardize=standardize)[0]),\
+        f"authors' code, 20 bins, standardize={standardize}"
+
+
+ROCHE_DIR = os.path.join(HERE, 'roche-src')
+
+
+def _import_roche():
+    """ROCHE's `causa.roche`, without clobbering LOCI's `causa` package.
+
+    Both repositories ship a top-level package called `causa`, and LOCI's is the
+    one on sys.path.  ROCHE's modules are imported under that name with
+    roche-src first on the path, kept as module objects (their functions hold
+    their own globals), and LOCI's entries are put back afterwards.
+    """
+    import importlib
+    ours = lambda k: k == 'causa' or k.startswith('causa.')
+    saved = {k: sys.modules.pop(k) for k in list(sys.modules) if ours(k)}
+    sys.path.insert(0, ROCHE_DIR)
+    try:
+        return importlib.import_module('causa.roche')
+    finally:
+        sys.path.remove(ROCHE_DIR)
+        for k in [k for k in sys.modules if ours(k)]:
+            del sys.modules[k]
+        sys.modules.update(saved)
+
+
+def build_roche():
+    """ROCHE as the authors' run.py calls it, on standardized inputs.
+
+    Note: ROCHE's set_seed switches torch to deterministic algorithms for the
+    rest of the process, so it is listed last in `methods()` and does not
+    affect how the other torch methods are timed.
+    """
+    import torch
+    R = _import_roche()
+
+    def std(v):
+        s = v.std()
+        return (v - v.mean()) / s if s > 0 else v - v.mean()
+
+    def call(x, y):
+        return float(R.roche(std(x), std(y), independence_test=True,
+                             return_function=False, n_steps=5000)) > 0
+
+    return call, ("authors' run.py settings, 5000 epochs + HSIC, "
+                  f'torch threads={torch.get_num_threads()}')
+
+
+def methods():
     m = [
         Method('lap_fast', r'GDECI, fast $O(n\log n)$', C_LAP, '-', 'o',
                lambda: build_lap_fast(False)),
@@ -386,9 +444,12 @@ def methods(with_heci=False):
                internal=True),
         Method('grci', 'GRCI', C_GRCI, '-', '<', lambda: build_r('GRCI'),
                internal=True),
+        Method('heci', r'HECI, HECI$_{\mathrm{std}}$', C_HECI, '-', 'p',
+               lambda: build_heci(False)),
+        Method('heci_std', r'HECI$_{\mathrm{std}}$', C_HECI, '--', 'p',
+               lambda: build_heci(True)),
+        Method('roche', 'ROCHE', C_ROCHE, '-', 'd', build_roche),   # keep last
     ]
-    if with_heci:
-        m.append(Method('heci', 'HECI', INK2, '-', 'X', build_heci))
     return m
 
 
@@ -397,9 +458,9 @@ def methods(with_heci=False):
 NOT_MEASURABLE = []
 
 
-def inventory(with_heci=False):
+def inventory():
     """Print what can and cannot be timed on this machine, and why."""
-    ms = methods(with_heci)
+    ms = methods()
     ok = [m for m in ms if m.probe()]
     print(f'{"method":42s} {"timeable":9s} why / how')
     print('-' * 100)
@@ -429,13 +490,76 @@ def repeats(seen):
     return 1
 
 
+def _proc_kb(field, path='/proc/self/status'):
+    """One kB field of a /proc file, or None where /proc is unavailable."""
+    try:
+        for line in open(path):
+            if line.startswith(field + ':'):
+                return int(line.split()[1])
+    except OSError:
+        pass
+    return None
+
+
+def _reset_peak_rss():
+    """Reset this process's peak-RSS mark (Linux >= 4.0); False if unsupported."""
+    try:
+        with open('/proc/self/clear_refs', 'w') as fh:
+            fh.write('5')
+        return True
+    except OSError:
+        return False
+
+
+# Fraction of MemAvailable a single call may be predicted to need.  Above it
+# the method is stopped rather than run: a call that spills into swap does not
+# fail, it just stalls the whole benchmark for hours (QPE-k at n=10^6 needs
+# ~20 GB of dense 400 x n arrays), and one that gets close to it times the
+# pager rather than the method.
+MEM_HEADROOM = 0.5
+
+
+def predicted_peak_gb(hist, n):
+    """Extrapolated extra memory (GB) of one call at size n.
+
+    `hist` is [(n, extra kB)] measured at the sizes already run.  The growth
+    exponent comes from the last two sizes when both used enough memory to be
+    measured reliably, clamped to [1, 2]; linear otherwise.
+    """
+    if not hist:
+        return 0.0
+    n1, k1 = hist[-1]
+    expo = 1.0
+    if len(hist) > 1:
+        n0, k0 = hist[-2]
+        if k0 > 200_000 and k1 > k0 and n1 > n0:      # both above ~200 MB
+            expo = min(2.0, max(1.0, np.log(k1 / k0) / np.log(n1 / n0)))
+    return k1 * (n / n1) ** expo / 1048576
+
+
 def run(ms, sizes, budget, seed):
     rows = []
+    track_mem = _reset_peak_rss()
     for m in ms:
         print(f'\n{m.key}  ({m.note})', flush=True)
         last = None
+        mem = []                                  # [(n, extra kB per call)]
         for n in sizes:
             x, y = make_pair(n, seed)
+            if track_mem and not m.internal:
+                need = predicted_peak_gb(mem, n)
+                avail = (_proc_kb('MemAvailable', '/proc/meminfo') or 0) / 1048576
+                if avail and need > MEM_HEADROOM * avail:
+                    msg = (f'MemoryError: one call predicted to need {need:.1f} GB, '
+                           f'{avail:.1f} GB available')
+                    print(f'  n={n:<8d} not run: {msg}', flush=True)
+                    rows.append(dict(method=m.key, label=m.label, n=n,
+                                     seconds=np.nan, reps=0, budget=budget,
+                                     error=msg[:120]))
+                    break
+            base = _proc_kb('VmRSS') if track_mem else None
+            if base is not None:
+                _reset_peak_rss()
             try:
                 if m.internal:
                     # The method times itself: one warm-up plus `reps` repeats
@@ -462,6 +586,10 @@ def run(ms, sizes, budget, seed):
                                  reps=0, budget=budget,
                                  error=f'{type(exc).__name__}: {exc}'[:120]))
                 break
+            if base is not None:
+                peak = _proc_kb('VmHWM')
+                if peak is not None:
+                    mem.append((n, max(0, peak - base)))
             med = float(np.median(ts))
             last = med
             nrep = (repeats(last) if m.internal else len(ts))
@@ -498,7 +626,15 @@ def style(mpl):
 # collapse onto one row and IGCI's two reference measures, identical in cost but
 # not in accuracy, get one row each.
 ACC_KEYS = ['lap_fast', 'loci', 'qpek', 'reci', 'reci_poly', 'igci', 'igci_g',
-            'qccd', 'grci', 'cam', 'resit']
+            'qccd', 'grci', 'cam', 'resit', 'heci', 'heci_std', 'roche']
+
+# The accuracy columns of the ranking (and Pareto) rows, left to right.
+PANELS = ('synth', 'tue', 'tue_w')
+PANEL_TITLES = {'synth': '(b)  12 synthetic suites, macro',
+                'tue': '(c)  Tuebingen, 99 pairs',
+                'tue_w': '(d)  Tuebingen, weighted'}
+COLUMNS_X = (0.085, 0.410, 0.735)      # left edges; y-labels sit to their left
+COLUMN_W = 0.240
 
 
 def short_labels(keys, ms):
@@ -526,7 +662,8 @@ def accuracy_table():
 
     Read off the benchmark's own per-pair outputs, not off this timing run:
     `results/per_pair.csv` for the proposed score, `results/reci{,_opt}.csv`,
-    `results/qpek.csv` and `results_loci/loci.csv` for the methods rerun here,
+    `results/qpek.csv`, `results/heci.csv`, `results/roche.csv` and
+    `results_loci/loci.csv` for the methods rerun here,
     and `loci/baseline_results/*.tab` for the published ones.  Intervals follow
     the paper's table: Wilson on Tuebingen, and a stratified bootstrap over
     pairs within each suite for the macro mean.
@@ -539,7 +676,8 @@ def accuracy_table():
     res = os.path.join(bench, 'results')
     per = pd.read_csv(os.path.join(res, 'per_pair.csv'))
     csvs = {'reci': ('reci.csv', 'reci'), 'reci_poly': ('reci_poly.csv', 'reci_poly'),
-            'qpek': ('qpek.csv', 'qpek')}
+            'qpek': ('qpek.csv', 'qpek'), 'heci': ('heci.csv', 'heci'),
+            'heci_std': ('heci.csv', 'heci_std'), 'roche': ('roche.csv', 'roche')}
     frames = {}
     for key, (fn, col) in csvs.items():
         path = os.path.join(res, fn)
@@ -569,10 +707,22 @@ def accuracy_table():
     acc = {b: correct[b].mean(0) for b in correct}
     out = {}
     tue = correct['Tuebingen']
+    # Dataset weights of the Tuebingen pairs; the weighted row of the paper's
+    # table uses Wilson at the effective sample size (sum w)^2 / sum w^2.
+    weights = per[per.benchmark == 'Tuebingen'].set_index('pair_id').weight
     for key in keys:
         a = float(acc['Tuebingen'][key])
         n = int(tue[key].notna().sum())
         out[key] = dict(tue=(a,) + wilson(a, n) if n else (np.nan,) * 3)
+        ok = tue[key].to_numpy(float)
+        keep = ~np.isnan(ok)
+        if keep.any():
+            w = weights.reindex(tue.index).to_numpy(float)[keep]
+            aw = float((ok[keep] * w).sum() / w.sum())
+            n_eff = w.sum() ** 2 / (w ** 2).sum()
+            out[key]['tue_w'] = (aw,) + wilson(aw, n_eff)
+        else:
+            out[key]['tue_w'] = (np.nan,) * 3
 
     macro = {k: float(np.nanmean([acc[b][k] for b in synth])) for k in keys}
     rng = np.random.default_rng(0)
@@ -634,6 +784,29 @@ def pareto_front(points):
     return keep
 
 
+def _separate_labels(ax, notes, step=6.5, tries=6):
+    """Nudge point labels vertically until no two overlap.
+
+    Labels are placed in the given order (most accurate first); each later one
+    tries offsets 0, -step, +step, -2 step, ... points from where it was put and
+    keeps the first that clears every label already placed.
+    """
+    renderer = ax.figure.canvas.get_renderer()
+    placed = []
+    for note in notes:
+        x0, y0 = note.xyann
+        for k in range(2 * tries + 1):
+            off = (-1) ** k * ((k + 1) // 2) * step
+            note.xyann = (x0, y0 + off)
+            box = note.get_window_extent(renderer).expanded(1.04, 1.08)
+            if not any(box.overlaps(p) for p in placed):
+                break
+        else:
+            note.xyann = (x0, y0)
+            box = note.get_window_extent(renderer)
+        placed.append(box)
+
+
 def draw_pareto(ax, rows, ms, labels, title, ylim):
     """Accuracy against cost at PARETO_N, with the frontier as a staircase.
 
@@ -656,6 +829,9 @@ def draw_pareto(ax, rows, ms, labels, title, ylim):
                 label='Pareto frontier')
         ax.legend(loc='lower right', fontsize=6.0, handlelength=2.0,
                   borderaxespad=0.3, framealpha=0.85, edgecolor='none')
+    ts = [t for _, t, _ in rows if np.isfinite(t)]
+    t_max = max(ts)
+    notes = []
     for key, t, (a, lo, hi) in rows:
         if not (np.isfinite(t) and np.isfinite(a)):
             continue
@@ -663,9 +839,17 @@ def draw_pareto(ax, rows, ms, labels, title, ylim):
         ax.plot([t, t], [lo, hi], color=m.color, lw=1.0, solid_capstyle='butt',
                 zorder=3)
         ax.plot([t], [a], marker=m.marker, ms=3.4, mew=0, color=m.color, zorder=4)
-        ax.annotate(labels[key], (t, a), textcoords='offset points',
-                    xytext=(4.0, 3.0), fontsize=5.8, color=m.color, zorder=5)
+        # Points within a decade of the slowest method are labelled on their
+        # left, so the label neither runs off the axes nor onto its neighbour.
+        left = t > t_max / 10
+        notes.append((a, ax.annotate(labels[key], (t, a), textcoords='offset points',
+                                     xytext=(-4.0 if left else 4.0, 3.0),
+                                     ha='right' if left else 'left', fontsize=5.8,
+                                     color=m.color, zorder=5)))
     ax.set_xscale('log')
+    ax.set_xlim(min(ts) / 3, t_max * 3)
+    ax.set_ylim(*ylim)
+    _separate_labels(ax, [n for _, n in sorted(notes, key=lambda p: -p[0])])
     ax.axhline(0.5, color=INK3, lw=0.6, ls=(0, (3, 2)), zorder=1)
     ax.set_ylim(*ylim)
     ax.set_xlabel(f'time per pair at $n=10^{{{int(np.log10(PARETO_N))}}}$ (s)',
@@ -703,7 +887,7 @@ def stop_facts(df, ms):
 
     over, oom = [], []
     for key in d_ok.method.unique():
-        if key not in ms or key == 'igci_g':
+        if key not in ms or key in ('igci_g', 'heci_std'):
             continue
         d = d_ok[d_ok.method == key].sort_values('n')
         if key in err.index:
@@ -713,9 +897,9 @@ def stop_facts(df, ms):
     return dict(budget=budget, grid_end=sci(grid_end), over=over, oom=oom)
 
 
-def caption_tex(df, with_heci=False, ranking=False, pareto=False):
+def caption_tex(df, ranking=False, pareto=False):
     """The figure's caption as LaTeX, with the facts read off the run itself."""
-    ms = {m.key: m for m in methods(with_heci)}
+    ms = {m.key: m for m in methods()}
     f = stop_facts(df, ms)
     mc = machine()
     r_keys = [k for k in ('qccd', 'resit', 'cam', 'grci') if k in set(df.method)]
@@ -736,7 +920,9 @@ def caption_tex(df, with_heci=False, ranking=False, pareto=False):
         text.append(f"A curve that stops short of $n={f['grid_end']}$ ends where "
                     'the method ran out of memory (' + '; '.join(f['oom']) + ').')
     text.append(r'IGCI and IGCI$_G$ share a curve: the same computation after a '
-                r'different $O(n)$ rescaling, measured within 10\,\% at every size.')
+                r'different $O(n)$ rescaling, measured within 10\,\% at every size. '
+                r'So do HECI and HECI$_{\mathrm{std}}$, which differ only by an '
+                r'additive variance term in the score.')
     if r_keys:
         text.append(', '.join(ms[k].label for k in r_keys)
                     + r" are the authors' own R implementations, timed inside R so "
@@ -748,16 +934,19 @@ def caption_tex(df, with_heci=False, ranking=False, pareto=False):
                     + ', '.join(n for n, _ in NOT_MEASURABLE) + '.')
 
     if ranking:
-        text.append(r'(b, c) The same methods ranked by accuracy, with $95\%$ '
-                    r'intervals, on the 12 synthetic suites (macro mean over '
-                    r'suites, stratified bootstrap over pairs within each) and on '
-                    r'the 99 Tuebingen pairs (Wilson); the dashed line is chance. '
+        text.append(r'(b--d) The same methods ranked by accuracy, with $95\%$ '
+                    r'intervals, on the 12 synthetic suites (b; macro mean over '
+                    r'suites, stratified bootstrap over pairs within each), on '
+                    r'the 99 Tuebingen pairs (c; Wilson), and on the Tuebingen '
+                    r'pairs weighted by the dataset weights (d; Wilson at the '
+                    r'effective sample size $(\sum w)^2/\sum w^2$); the dashed '
+                    r'line is chance. '
                     r'Accuracies are the per-pair outputs of the benchmark, not of '
                     r'this timing run; the fast and the direct implementation of '
                     r'the proposed score share one row, as they compute the same '
                     r'score.')
     if pareto:
-        text.append(r'(d) The accuracies of (b) and (c) against the time per '
+        text.append(r'(e) The accuracies of (b), (c) and (d) against the time per '
                     f'pair at $n=10^{{{int(np.log10(PARETO_N))}}}$ from (a), '
                     r'with vertical bars the same intervals and the dashed line '
                     r'the Pareto frontier: no method below or to the right of it '
@@ -780,10 +969,10 @@ def caption_tex(df, with_heci=False, ranking=False, pareto=False):
             '\\label{fig:timing}\n')
 
 
-def plot(df, out, size, with_heci=False, ranking=False, pareto=False):
+def plot(df, out, size, ranking=False, pareto=False):
     import matplotlib.pyplot as plt
     style(matplotlib)
-    ms = {m.key: m for m in methods(with_heci)}
+    ms = {m.key: m for m in methods()}
     d_ok = df[df.seconds.notna()]
 
     if pareto:                       # (a) on top, (b, c) middle, (d) bottom
@@ -805,8 +994,9 @@ def plot(df, out, size, with_heci=False, ranking=False, pareto=False):
     # IGCI's two reference measures are the same computation with a different
     # O(n) scaling step in front of it, and they were measured to agree within
     # 10% at every size (median 3%), so they share one curve rather than being
-    # drawn twice; both are kept in the CSV.
-    d_ok = d_ok[d_ok.method != 'igci_g']
+    # drawn twice; both are kept in the CSV.  HECI and HECI_std likewise: the
+    # standardized score only adds n log2 var(x) + 2 log2 n to each direction.
+    d_ok = d_ok[~d_ok.method.isin(['igci_g', 'heci_std'])]
     ends = d_ok.sort_values('n').groupby('method').seconds.last().sort_values(
         ascending=False)
     handles = []
@@ -851,7 +1041,7 @@ def plot(df, out, size, with_heci=False, ranking=False, pareto=False):
         # A method whose per-pair outputs are not in the repository comes back
         # with a NaN accuracy; drop it rather than drawing an empty row.
         keys = [k for k in ACC_KEYS if k in acc and k in ms
-                and np.isfinite(acc[k]['synth'][0]) and np.isfinite(acc[k]['tue'][0])]
+                and all(np.isfinite(acc[k][w][0]) for w in PANELS)]
         missing = [k for k in ACC_KEYS if k in ms and k not in keys]
         if missing:
             print('note: no per-pair accuracy for '
@@ -859,26 +1049,24 @@ def plot(df, out, size, with_heci=False, ranking=False, pareto=False):
                   + '; omitted from the accuracy panels')
         labels = short_labels(keys, ms)
         rows = [(k, acc[k]) for k in keys]
-        span = [v for k, a in rows for v in (a['synth'][1:] + a['tue'][1:])]
+        span = [v for k, a in rows for w in PANELS for v in a[w][1:]]
         xlim = (min(span) - 0.04, max(span) + 0.04)
-        band = (0.395, 0.250) if pareto else (0.075, 0.365)
-        ax_s = fig.add_axes([0.105, band[0], 0.345, band[1]])
-        ax_t = fig.add_axes([0.615, band[0], 0.345, band[1]])
-        draw_ranking(ax_s, [(k, a['synth']) for k, a in rows], ms, labels,
-                     '(b)  12 synthetic suites, macro mean', xlim)
-        draw_ranking(ax_t, [(k, a['tue']) for k, a in rows], ms, labels,
-                     '(c)  Tuebingen, 99 pairs', xlim)
+        # Three columns -- synthetic macro, Tuebingen, Tuebingen weighted -- in
+        # the ranking row and, with --include-pareto, in the Pareto row below.
+        band = (0.398, 0.240) if pareto else (0.075, 0.365)
+        for x0, which in zip(COLUMNS_X, PANELS):
+            draw_ranking(fig.add_axes([x0, band[0], COLUMN_W, band[1]]),
+                         [(k, a[which]) for k, a in rows], ms, labels,
+                         PANEL_TITLES[which], xlim)
         ax.set_title('(a)  inference time', loc='left', pad=3.5, fontsize=7.5,
                      color=INK)
 
         if pareto:
-            # Panel (d) reuses (b) and (c)'s accuracies against the cost the
-            # timing panel measured, so the three panels cannot disagree.
-            ax_ps = fig.add_axes([0.105, 0.055, 0.345, 0.245])
-            ax_pt = fig.add_axes([0.615, 0.055, 0.345, 0.245])
-            for axis, which, title in (
-                    (ax_ps, 'synth', '(d)  12 synthetic suites, macro mean'),
-                    (ax_pt, 'tue', '(d)  Tuebingen, 99 pairs')):
+            # Panel (e) reuses the accuracies of (b)-(d) against the cost the
+            # timing panel measured, so the panels cannot disagree.
+            for x0, which in zip(COLUMNS_X, PANELS):
+                axis = fig.add_axes([x0, 0.055, COLUMN_W, 0.265])
+                title = '(e)  ' + PANEL_TITLES[which].split('  ', 1)[1]
                 prows = pareto_rows(df, acc, ms, which)
                 if not prows:
                     axis.set_axis_off()
@@ -896,7 +1084,7 @@ def plot(df, out, size, with_heci=False, ranking=False, pareto=False):
     fig.savefig(png, dpi=400)
     tex = os.path.splitext(out)[0] + '_caption.tex'
     with open(tex, 'w') as fh:
-        fh.write(caption_tex(df, with_heci, ranking, pareto))
+        fh.write(caption_tex(df, ranking, pareto))
     print(f'wrote {os.path.abspath(out)}\n      {os.path.abspath(png)}'
           f'\n      {os.path.abspath(tex)}')
 
@@ -925,8 +1113,6 @@ def main():
     ap.add_argument('--seed', type=int, default=0)
     ap.add_argument('--only', default='', metavar='KEY[,KEY]',
                     help='time just these methods and merge them into the CSV')
-    ap.add_argument('--with-heci', action='store_true',
-                    help='also time HECI, which is vendored but not in the table')
     args = ap.parse_args()
     ranking = args.include_accuracy_ranking or args.include_pareto
     size = (tuple(float(t) for t in args.size.lower().split('x'))
@@ -935,16 +1121,16 @@ def main():
             (7.16, 6.0) if ranking else (7.16, 3.4))
 
     if args.inventory:
-        inventory(args.with_heci)
+        inventory()
         return
 
     if args.summary:
         df = pd.read_csv(args.csv)
-        plot(df, args.out, size, args.with_heci, ranking, args.include_pareto)
+        plot(df, args.out, size, ranking, args.include_pareto)
         return
 
     print('=== what can be timed on this machine ===')
-    ok = inventory(args.with_heci)
+    ok = inventory()
     if args.only:
         keys = [k.strip() for k in args.only.split(',')]
         ok = [m for m in ok if m.key in keys]
@@ -963,7 +1149,7 @@ def main():
     df.to_csv(args.csv, index=False)
     print(f'\nwrote {os.path.abspath(args.csv)} ({len(df)} rows, '
           f'{time.time() - t0:.0f} s)')
-    plot(df, args.out, size, args.with_heci, ranking, args.include_pareto)
+    plot(df, args.out, size, ranking, args.include_pareto)
 
 
 if __name__ == '__main__':

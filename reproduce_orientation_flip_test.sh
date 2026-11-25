@@ -235,10 +235,13 @@ require(np.isfinite(rows[[c for c in columns if not c.startswith("dec_")]]
 
 checks = summary["sanity_checks"]
 require(checks["all_passed"], "the stored summary records a failed sanity check")
-require(round(checks["published_macro12"]["value"], 3) == experiment.PUBLISHED_MACRO12,
-        "the summary does not reproduce the published macro-12 accuracy")
-require(round(checks["published_tuebingen"]["value"], 3) == experiment.PUBLISHED_TUEBINGEN,
-        "the summary does not reproduce the published Tuebingen accuracy")
+# The published accuracies were computed at experiment.PUBLISHED_AT_M; with any
+# other multiplier in bandwidth.json there is nothing to reproduce.
+if experiment.FROZEN_M == experiment.PUBLISHED_AT_M:
+    require(round(checks["published_macro12"]["value"], 3) == experiment.PUBLISHED_MACRO12,
+            "the summary does not reproduce the published macro-12 accuracy")
+    require(round(checks["published_tuebingen"]["value"], 3) == experiment.PUBLISHED_TUEBINGEN,
+            "the summary does not reproduce the published Tuebingen accuracy")
 require(checks["gdeci_invariance"]["passed"],
         "the published energy is not orientation-invariant on tie-free pairs")
 require(checks["normalized_variant_moves"]["passed"],
@@ -257,7 +260,11 @@ for label, _, _ in experiment.margin_columns():
     require(label in summary["tuebingen"]["weighted"]["accuracy"],
             f"missing weighted Tuebingen accuracy for {label}")
 
-print("validated: 1,899 pairs, 13 suites, reproduced published accuracies, "
+reproduced = ("reproduced published accuracies"
+              if experiment.FROZEN_M == experiment.PUBLISHED_AT_M else
+              f"m = {experiment.FROZEN_M} (published accuracies are for "
+              f"m = {experiment.PUBLISHED_AT_M}, not compared)")
+print(f"validated: 1,899 pairs, 13 suites, {reproduced}, "
       "orientation invariance of the published energy on L = D - W, and 7 "
       "non-empty artifacts")
 PY

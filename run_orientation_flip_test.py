@@ -2,7 +2,7 @@
 
 GDECI scores a direction by the UNNORMALIZED Laplacian energy
 E = v^T (D - W) v of the effect ranks on the graph of the cause ranks, with
-self-loops in W and the frozen multiplier m = 0.07362, and returns the direction
+self-loops in W and the frozen multiplier m of bandwidth.json, and returns the direction
 with the smaller energy per unit edge mass.  The rank transform is invariant to
 any increasing map of either variable, but negation is decreasing: it reverses
 the rank order, v -> 1 - v.
@@ -74,20 +74,24 @@ sys.path.insert(0, ROOT)
 
 import datasets as D
 from lap_nlogn import kernel_for, rank_grid
+from bandwidth_config import LEGACY_MULTIPLIERS, load_multiplier
 # decision(), wilson() and accuracy_stats() are reused unchanged so that tie
 # handling, interval arithmetic and the "ties count as incorrect" convention are
 # identical to the smoothness experiment.
 from run_smoothness_experiment import accuracy_stats, decision, wilson
 
-FROZEN_M = 0.07362
+FROZEN_M = load_multiplier('rank')
 # Sign applied to the raw cause and effect arrays before any preprocessing.
 CONFIGS = {"orig": (1.0, 1.0), "flipX": (-1.0, 1.0),
            "flipY": (1.0, -1.0), "flipBoth": (-1.0, -1.0)}
 FLIPS = ("flipX", "flipY", "flipBoth")
 SCORES = ("gdeci", "sym")
-# Published GDECI reference values this test must reproduce in `orig`.
+# Published GDECI reference values this test must reproduce in `orig`.  They
+# were computed at PUBLISHED_AT_M, so they are only checked when bandwidth.json
+# holds that multiplier.
 PUBLISHED_MACRO12 = 0.776
 PUBLISHED_TUEBINGEN = 0.677
+PUBLISHED_AT_M = LEGACY_MULTIPLIERS['rank']
 # Tolerance for the orientation invariance of the published energy.  The four
 # configurations evaluate mathematically identical quadratic forms through
 # different FFT operand orders, so agreement is to rounding, not to the bit.
@@ -299,14 +303,22 @@ def run_sanity_checks(df):
     macro12 = float(np.mean([correct_mask(df[df.benchmark == name], "gdeci_orig").mean()
                              for name in D.SYNTHETIC]))
     tuebingen = float(correct_mask(df[df.benchmark == "Tuebingen"], "gdeci_orig").mean())
-    checks["published_macro12"] = {"value": macro12, "expected": PUBLISHED_MACRO12,
-                                   "passed": round(macro12, 3) == PUBLISHED_MACRO12}
-    checks["published_tuebingen"] = {"value": tuebingen, "expected": PUBLISHED_TUEBINGEN,
-                                     "passed": round(tuebingen, 3) == PUBLISHED_TUEBINGEN}
-    if not checks["published_macro12"]["passed"]:
+    if FROZEN_M == PUBLISHED_AT_M:
+        checks["published_macro12"] = {"value": macro12, "expected": PUBLISHED_MACRO12,
+                                       "passed": round(macro12, 3) == PUBLISHED_MACRO12}
+        checks["published_tuebingen"] = {"value": tuebingen, "expected": PUBLISHED_TUEBINGEN,
+                                         "passed": round(tuebingen, 3) == PUBLISHED_TUEBINGEN}
+    else:
+        note = (f"skipped: the published values were computed at m = {PUBLISHED_AT_M}, "
+                f"bandwidth.json selects m = {FROZEN_M}")
+        checks["published_macro12"] = {"value": macro12, "expected": None,
+                                       "passed": None, "note": note}
+        checks["published_tuebingen"] = {"value": tuebingen, "expected": None,
+                                         "passed": None, "note": note}
+    if checks["published_macro12"]["passed"] is False:
         problems.append(f"macro accuracy of the published score is {macro12:.4f}, "
                         f"expected {PUBLISHED_MACRO12:.3f}")
-    if not checks["published_tuebingen"]["passed"]:
+    if checks["published_tuebingen"]["passed"] is False:
         problems.append(f"Tuebingen accuracy of the published score is {tuebingen:.4f}, "
                         f"expected {PUBLISHED_TUEBINGEN:.3f}")
 
@@ -480,6 +492,19 @@ def make_figures(df, summary, output_dir):
     plt.close(fig)
 
 
+def published_line(checks):
+    """The report line for the published-accuracy check."""
+    macro, tue = checks["published_macro12"], checks["published_tuebingen"]
+    if macro["expected"] is None:
+        return (f"- GDECI in `orig`: macro12 {macro['value']:.3f}, Tuebingen "
+                f"{tue['value']:.3f}; comparison with the published values "
+                f"{macro['note']}")
+    return (f"- published GDECI reproduced in `orig`: macro12 {macro['value']:.3f} "
+            f"(expected {macro['expected']:.3f}), Tuebingen {tue['value']:.3f} "
+            f"(expected {tue['expected']:.3f}) -- "
+            f"{'PASS' if macro['passed'] and tue['passed'] else 'FAIL'}")
+
+
 def write_report(summary, path):
     macro = summary["macro12"]
     tue = summary["tuebingen"]
@@ -494,12 +519,7 @@ def write_report(summary, path):
         "",
         "## Sanity checks",
         "",
-        f"- published GDECI reproduced in `orig`: macro12 "
-        f"{checks['published_macro12']['value']:.3f} "
-        f"(expected {checks['published_macro12']['expected']:.3f}), Tuebingen "
-        f"{checks['published_tuebingen']['value']:.3f} "
-        f"(expected {checks['published_tuebingen']['expected']:.3f}) -- "
-        f"{'PASS' if checks['published_macro12']['passed'] and checks['published_tuebingen']['passed'] else 'FAIL'}",
+        published_line(checks),
         f"- GDECI invariant over the four orientations on the "
         f"{checks['gdeci_invariance']['tie_free_pairs']} tie-free pairs: worst "
         f"relative margin deviation "

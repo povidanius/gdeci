@@ -65,6 +65,8 @@ check_input "loci_dataset_benchmark/results/per_pair.csv" "./run_laplacian_direc
 check_input "loci_dataset_benchmark/results/reci.csv" "python loci_dataset_benchmark/run_reci.py"
 check_input "loci_dataset_benchmark/results/reci_poly.csv" "python loci_dataset_benchmark/run_reci_poly.py"
 check_input "loci_dataset_benchmark/results/qpek.csv" "python loci_dataset_benchmark/run_qpek.py"
+check_input "loci_dataset_benchmark/results/heci.csv" "python loci_dataset_benchmark/run_heci.py"
+check_input "loci_dataset_benchmark/results/roche.csv" "python loci_dataset_benchmark/run_roche.py"
 check_input "loci_dataset_benchmark/results_loci/loci.csv" "python loci_dataset_benchmark/run_loci.py"
 if ((missing)); then
   echo "error: some per-pair outputs are missing; see the commands above" >&2

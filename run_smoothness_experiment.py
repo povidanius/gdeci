@@ -20,7 +20,8 @@ Protocol, matching Table 1(b):
   * decisions are strict: X -> Y iff the forward value is smaller, so an exact
     tie counts as incorrect.  No numerical tolerance is applied;
   * the full score at s = 1 must reproduce the Table 1(b) GDECI decisions pair by
-    pair; this is asserted.
+    pair; this is asserted whenever per_pair.csv was computed with the same
+    multiplier (bandwidth.json).
 
 In addition, the accuracy of the full score at every bandwidth s in
 {0.2, ..., 1.0} is reported exactly as in `ablation_v2/ablation_v2.py` (same
@@ -30,8 +31,8 @@ per-pair decisions when its output is present.
 The causal labels are never used in the decomposition; they are used only after
 all components are fixed, to score decisions.  The linear expansion is not
 guaranteed for every benchmark distribution, and at s = 0.1 the lag bandwidth is
-h ~ 2 at n = 1000, so the smallest fitted bandwidths are within a few grid
-steps.  No extrapolated component is clipped.
+h = 0.1 * m * 293 ~ 5.3 at n = 1000 (m = 0.1821), so the smallest fitted
+bandwidths are within a few grid steps.  No extrapolated component is clipped.
 
 `decision`, `wilson` and `accuracy_stats` are shared helpers imported by
 `run_nw_reci_experiment.py` and `run_orientation_flip_test.py`; they are kept
@@ -58,9 +59,10 @@ sys.path.insert(0, ROOT)
 
 import datasets as D
 from lap_nlogn import FastGridKernel, grid_sigma, kernel_for, rank_grid
+from bandwidth_config import LEGACY_MULTIPLIERS, load_multiplier
 
 
-FROZEN_M = 0.07362
+FROZEN_M = load_multiplier('rank')
 FRACTIONS = np.round(np.arange(1, 11) / 10.0, 1)       # 0.1, 0.2, ..., 1.0
 FIT_FRACTIONS = FRACTIONS[:5]                            # 0.1, ..., 0.5
 CURVE_FRACTIONS = FRACTIONS[1:]                          # 0.2, ..., 1.0 (as ablation_v2)
@@ -478,7 +480,13 @@ def run_crosschecks(means, seeds):
     table_path = os.path.join(BENCH_DIR, "results", "per_pair.csv")
     if os.path.exists(table_path):
         table = pd.read_csv(table_path)
-        if "unif_correct" in table:
+        # Files written before bandwidth.json carry no multiplier column.
+        table_m = (table.m_rank.unique().tolist() if "m_rank" in table
+                   else [LEGACY_MULTIPLIERS["rank"]])
+        if table_m != [FROZEN_M]:
+            out["table_1b"] = {"skipped": f"per_pair.csv was computed at m = {table_m}, "
+                                          f"not m = {FROZEN_M}; rerun run_benchmark.py"}
+        elif "unif_correct" in table:
             m = means.merge(table[["benchmark", "pair_id", "unif_correct"]],
                             on=["benchmark", "pair_id"], validate="one_to_one")
             mism = int((np.abs(m.full_correct - m.unif_correct) > 1e-12).sum())
@@ -486,7 +494,11 @@ def run_crosschecks(means, seeds):
             if len(m) == len(means) and mism:
                 raise SystemExit(f"full score differs from Table 1(b) on {mism} pairs")
     ab_path = os.path.join(ROOT, "ablation_v2", "results", "per_pair_seeds.csv")
-    if os.path.exists(ab_path):
+    # ablation_v2 records no multiplier; it was run at the legacy one.
+    if os.path.exists(ab_path) and FROZEN_M != LEGACY_MULTIPLIERS["rank"]:
+        out["ablation_v2_curve"] = {"skipped": f"ablation_v2 was computed at m = "
+                                               f"{LEGACY_MULTIPLIERS['rank']}, not m = {FROZEN_M}"}
+    elif os.path.exists(ab_path):
         ab = pd.read_csv(ab_path).rename(columns={"suite": "benchmark"})
         m = seeds.merge(ab, on=["benchmark", "pair_id", "seed"], validate="one_to_one")
         mism = 0
@@ -613,6 +625,8 @@ def write_report(summary, curve, path):
     tue = summary["tuebingen_weighted"]
     diag = summary["diagnostics"]
     cc = summary["crosschecks"]
+    lag_text = ", ".join(f"{h:.1f} grid steps at n = {n}"
+                         for n, h in diag["lag_bandwidth_at_smallest_fraction"].items()) or "a few grid steps"
     per_dataset = "\n".join(
         f"| {name} | {v['bayes_only']['accuracy_all']:.3f} | "
         f"{v['smoothness_only']['accuracy_all']:.3f} | {v['full']['accuracy_all']:.3f} | "
@@ -637,11 +651,15 @@ def write_report(summary, curve, path):
         for label, col in (("pooled 1899", "pooled"), ("macro-12", "macro12"),
                            ("Tuebingen", "tuebingen")))
     checks = []
-    if "table_1b" in cc:
+    for key, what in (("table_1b", "full score vs Table 1(b)"),
+                      ("ablation_v2_curve", "accuracy-vs-sigma decisions vs `ablation_v2`")):
+        if "skipped" in cc.get(key, {}):
+            checks.append(f"{what}: skipped, {cc[key]['skipped']}")
+    if "table_1b" in cc and "skipped" not in cc["table_1b"]:
         checks.append(f"full score vs Table 1(b) (`per_pair.csv:unif_correct`): "
                       f"{cc['table_1b']['mismatches']} mismatches over "
                       f"{cc['table_1b']['matched_pairs']} pairs")
-    if "ablation_v2_curve" in cc:
+    if "ablation_v2_curve" in cc and "skipped" not in cc["ablation_v2_curve"]:
         checks.append(f"accuracy-vs-sigma decisions vs `ablation_v2`: "
                       f"{cc['ablation_v2_curve']['mismatches']} mismatches over "
                       f"{cc['ablation_v2_curve']['matched_pair_seeds']} pair-seeds x "
@@ -721,7 +739,7 @@ R^2 {diag['median_small_path_r2']:.4f}. Nothing is clipped.
 
 Caveats. With the self-loops included, `M_sigma` exceeds the off-diagonal edge mass by
 roughly the factor `1 + 1/(sqrt(2 pi) h)`, which is not linear in sigma; at `s = 0.1` the lag
-bandwidth is only about two grid steps. Both affect the intercept, and hence the split into
+bandwidth is only {lag_text}. Both affect the intercept, and hence the split into
 the two components, but not the full score. `ablation_v2/` reports the same decomposition
 with `E/(M - n)` and an `h >= 5` window for comparison.
 

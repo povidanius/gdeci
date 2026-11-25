@@ -1,0 +1,68 @@
+% R4 (Gamboa et al., cyclic) -- paste-in material for Section 5.6.
+% Numbers from zero_bandwidth_baseline/summary.json (run 2026-11-19,
+% python run_zero_bandwidth_baseline.py --jobs 8). Same 1,899 pairs, tie seeds 0-9.
+
+% ---------------------------------------------------------------------------
+% Methods paragraph (after the R1-R3 definitions)
+% ---------------------------------------------------------------------------
+\paragraph{R4 (Gamboa et al., cyclic).}
+On the same ordered normalized response ranks $z_1,\dots,z_n$ used for R1, with
+the same tie-breaking in each direction, R4 closes the chain:
+\[
+  R_4 \;=\; \frac{1}{2n}\sum_{i=1}^{n}\bigl(z_{i+1 \bmod n}-z_i\bigr)^2
+      \;=\; \frac{n-1}{n}\,R_1 \;+\; \frac{(z_n-z_1)^2}{2n}.
+\]
+This is the rank estimator of \cite{10.3150/21-BEJ1421}: their Eq.~(16) defines
+the right neighbour of the largest input rank to be the smallest, closing the
+cycle. Multiplying one minus their Eq.~(17) by the empirical response variance
+(divisor $n$) gives $R_4$ exactly, because the cyclic shift leaves
+$\sum_i z_i^2$ unchanged. The response ranks are bounded, so
+Proposition~3.2 and Remark~4.2 of \cite{10.3150/21-BEJ1421} apply to
+$G=F_V(V)$. The normalized ranks differ from $G$ by at most
+$\sup|F_n-F_V|+1/(n+1)\to 0$ almost surely, and $R_4$ is Lipschitz in $z$.
+Together these give $R_4\to\mathbb{E}\,\mathrm{Var}(F_V(V)\mid U)$ almost
+surely under continuous marginals, the copula-scale expected conditional
+variance. R4 costs $O(n\log n)$, including sorting. It uses the same strict
+directional rule as R1, under which an exact score tie counts as an error.
+R1 remains the open-chain baseline.
+
+% bib entry
+% @article{10.3150/21-BEJ1421,
+%   author  = {Gamboa, Fabrice and Gremaud, Pierre and Klein, Thierry and Lagnoux, Agn{\`e}s},
+%   title   = {Global sensitivity analysis: a novel generation of mighty estimators based on rank statistics},
+%   journal = {Bernoulli}, volume = {28}, number = {4}, pages = {2345--2374}, year = {2022},
+%   doi     = {10.3150/21-BEJ1421}}
+
+% ---------------------------------------------------------------------------
+% Accuracy rows. Columns: pooled (1,899) | macro, 12 synthetic | Tuebingen | Tuebingen weighted
+% ---------------------------------------------------------------------------
+% GDECI                     & 0.736 & 0.780 & 0.709 & 0.707 \\   (reference)
+% R1 (Rice)                 & 0.670 & 0.706 & 0.610 & 0.562 \\   (reference)
+R4 (Gamboa et al., cyclic)  & 0.683 & 0.724 & 0.616 & 0.563 \\
+
+% ---------------------------------------------------------------------------
+% GDECI minus baseline. Columns: pooled diff [95% CI] | macro-12 diff [95% CI] |
+%   suite permutation p | suites W/L/T | seed-0 discordant (McNemar p) |
+%   seed-mean W:L (sign-test p)
+% ---------------------------------------------------------------------------
+R4 (Gamboa et al., cyclic) & $+0.053$ [$+0.033$, $+0.073$] & $+0.056$ [$+0.034$, $+0.079$]
+  & 0.119 & 6/4/2 & 262:158 ($p=4.4\times10^{-7}$) & 287:179 ($p=6.4\times10^{-7}$) \\
+
+% ---------------------------------------------------------------------------
+% Per-suite accuracy (mean over tie seeds), R4 column, in benchmark order
+% ---------------------------------------------------------------------------
+% AN 0.990 | AN-s 0.550 | LS 1.000 | LS-s 0.760 | MN-U 0.830 | SIM 0.650 |
+% SIM-c 0.690 | SIM-G 0.590 | SIM-ln 0.790 | Cha 0.517 | Multi 0.547 |
+% Net 0.770 | Tuebingen 0.616
+
+% ---------------------------------------------------------------------------
+% R4 vs R1 orientation disagreement (sentence for the text)
+% ---------------------------------------------------------------------------
+% R4 and R1 orient 40 of the 1,899 pairs differently at tie seed 0 (2.1\%;
+% MN-U 9, Multi 7, SIM-ln 5, LS-s 4, Tuebingen 3, AN-s, SIM, SIM-c, SIM-G,
+% Cha and Net 2 each, AN and LS 0). After averaging over tie seeds, the scores
+% of 60 pairs differ. On the 40 seed-0 disagreements R4 is right on 33 and R1
+% on 7 (exact McNemar $p=4.2\times10^{-5}$). Closing the chain therefore changes
+% few decisions, but those it changes mostly favour R4. R4 raises the 12-suite
+% macro accuracy from 0.706 to 0.724, while the Tuebingen accuracy barely moves
+% (0.610 to 0.616 unweighted; 0.562 to 0.563 weighted).

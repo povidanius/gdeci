@@ -1,0 +1,16 @@
+# seed_variability.py --seeds 0,1,2,3,4,5,6,7,8,9 (rank score, 300 pairs x 1000 points per seed)
+# run on the reference machine (see environment.txt); per-pair data in seed_variability_rank.npz
+seed 0: selected m = 0.1821  acc 0.807 | acc@0.1821 0.807  acc@0.33 0.757  acc@0.07362~ 0.750 | within 2pp [0.1476, 0.2456]
+seed 1: selected m = 0.2608  acc 0.803 | acc@0.1821 0.797  acc@0.33 0.780  acc@0.07362~ 0.773 | within 2pp [0.08108, 0.3736]
+seed 2: selected m = 0.1476  acc 0.820 | acc@0.1821 0.817  acc@0.33 0.793  acc@0.07362~ 0.803 | within 2pp [0.05832, 0.2769]
+seed 3: selected m = 0.3967  acc 0.813 | acc@0.1821 0.780  acc@0.33 0.793  acc@0.07362~ 0.790 | within 2pp [0.07869, 0.4748]
+seed 4: selected m = 0.2608  acc 0.787 | acc@0.1821 0.770  acc@0.33 0.780  acc@0.07362~ 0.743 | within 2pp [0.139, 0.8907]
+seed 5: selected m = 0.1664  acc 0.840 | acc@0.1821 0.830  acc@0.33 0.803  acc@0.07362~ 0.820 | within 2pp [0.03017, 0.2769]
+seed 6: selected m = 0.1715  acc 0.813 | acc@0.1821 0.810  acc@0.33 0.790  acc@0.07362~ 0.790 | within 2pp [0.0176, 0.303]
+seed 7: selected m = 0.3626  acc 0.827 | acc@0.1821 0.797  acc@0.33 0.817  acc@0.07362~ 0.760 | within 2pp [0.2853, 0.5516]
+seed 8: selected m = 0.2608  acc 0.813 | acc@0.1821 0.807  acc@0.33 0.807  acc@0.07362~ 0.777 | within 2pp [0.0914, 0.4608]
+seed 9: selected m = 0.1933  acc 0.833 | acc@0.1821 0.827  acc@0.33 0.777  acc@0.07362~ 0.793 | within 2pp [0.1127, 0.2314]
+bootstrap (seed 0 pairs, 2000 resamples): selected m quantiles 5/25/50/75/95% = [0.0487, 0.1821, 0.1821, 0.1876, 0.1939]
+  P(selected m >= 0.3) = 0.000,  P(0.15 <= m <= 0.25) = 0.897
+pooled 3000 pairs: selected m = 0.1933  acc 0.807 | acc at m~0.1821 0.804, m~0.33 0.790, m~0.07362 0.780 | within 2pp [0.1127, 0.3736]
+selected m over seeds: min 0.1476, median 0.22705, max 0.3967

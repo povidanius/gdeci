@@ -1,0 +1,47 @@
+\begin{table}[!htbp]
+\centering
+\providecommand{\sigB}{$^{\blacktriangledown}$}
+\providecommand{\sigb}{$^{\triangledown}$}
+\providecommand{\sigW}{$^{\blacktriangle}$}
+\providecommand{\sigw}{$^{\vartriangle}$}
+\providecommand{\sigN}{\hphantom{$^{\blacktriangledown}$}}
+\caption{Copula-scale orientation accuracy on random subsamples of size $n=200$ (10 per pair, drawn without replacement; frozen multipliers). A pair's accuracy is the fraction of its subsamples oriented correctly. Pooled accuracy weights all 1,877 pairs equally. For each baseline, Holm correction covers the 16 two-sided comparisons
+with GDECI on the 12 synthetic suites, the two T\"ubingen summaries, the pooled
+accuracy and the synthetic macro accuracy.
+The synthetic suites, unweighted T\"ubingen and the pooled row use a paired sign-flip permutation test of the accuracy difference ($2\cdot10^5$ random sign flips of the per-pair differences, studentized statistic). Weighted T\"ubingen uses $10^6$ random sign flips of the weighted
+per-pair differences. The synthetic macro row uses all $2^{12}$ sign flips of
+the 12 suite differences. A filled triangle (\sigB) marks higher accuracy
+for GDECI at $p_{\mathrm{Holm}}<0.05$. An open triangle (\sigb) marks
+$p<0.05$ before correction only. Among comparisons favoring a baseline,
+the smallest unadjusted $p$ was $0.055$ (NW(opt) on T\"ubingen, weighted).}
+\label{tab:zero-bw-suites-n200}
+\small
+\setlength{\tabcolsep}{2.3pt}
+\begin{tabular}{@{}lr*{8}{c}@{}}
+\toprule
+ & & & \multicolumn{4}{c}{Difference estimators}
+     & \multicolumn{3}{c}{RECI}\\
+\cmidrule(lr){4-7}\cmidrule(l){8-10}
+Benchmark & Pairs & GDECI & $R_1$ & $R_2$ & $R_3$ & $R_4$
+          & MON & POLY & NW(opt)\\
+\midrule
+AN & 100 & 0.999 & 0.991\sigN & 0.994\sigN & 0.997\sigN & 0.994\sigN & 0.563\sigB & 0.995\sigN & 0.999\sigN\\
+AN-s & 100 & 0.701 & 0.563\sigB & 0.569\sigB & 0.587\sigB & 0.576\sigB & 0.528\sigB & 0.650\sigB & 0.669\sigb\\
+LS & 100 & 0.994 & 0.986\sigN & 0.995\sigN & 0.995\sigN & 0.993\sigN & 0.608\sigB & 0.994\sigN & 0.994\sigN\\
+LS-s & 100 & 0.794 & 0.617\sigB & 0.680\sigB & 0.695\sigB & 0.627\sigB & 0.378\sigB & 0.737\sigB & 0.812\sigN\\
+MN-U & 100 & 0.981 & 0.616\sigB & 0.683\sigB & 0.727\sigB & 0.683\sigB & 0.515\sigB & 0.904\sigB & 0.942\sigB\\
+SIM & 100 & 0.599 & 0.603\sigN & 0.605\sigN & 0.603\sigN & 0.615\sigN & 0.484\sigb & 0.601\sigN & 0.588\sigN\\
+SIM-c & 100 & 0.667 & 0.622\sigb & 0.624\sigb & 0.655\sigN & 0.616\sigb & 0.449\sigB & 0.665\sigN & 0.669\sigN\\
+SIM-G & 100 & 0.616 & 0.605\sigN & 0.604\sigN & 0.627\sigN & 0.624\sigN & 0.464\sigB & 0.519\sigB & 0.608\sigN\\
+SIM-ln & 100 & 0.716 & 0.696\sigN & 0.697\sigN & 0.713\sigN & 0.710\sigN & 0.475\sigB & 0.663\sigB & 0.697\sigb\\
+Cha & 300 & 0.507 & 0.525\sigN & 0.527\sigN & 0.523\sigN & 0.524\sigN & 0.514\sigN & 0.472\sigB & 0.513\sigN\\
+Multi & 300 & 0.624 & 0.549\sigB & 0.540\sigB & 0.543\sigB & 0.577\sigB & 0.467\sigB & 0.507\sigB & 0.576\sigB\\
+Net & 300 & 0.772 & 0.688\sigB & 0.711\sigB & 0.720\sigB & 0.694\sigB & 0.534\sigB & 0.712\sigB & 0.754\sigb\\
+\midrule
+Pooled & 1{,}877 & 0.706 & 0.642\sigB & 0.653\sigB & 0.662\sigB & 0.655\sigB & 0.499\sigB & 0.651\sigB & 0.693\sigB\\
+Synthetic macro & 1{,}800 & 0.748 & 0.672\sigb & 0.686\sigb & 0.699\sigb & 0.686\sigb & 0.498\sigB & 0.702\sigB & 0.735\sigN\\
+T\"ubingen & 77 & 0.613 & 0.603\sigN & 0.622\sigN & 0.604\sigN & 0.604\sigN & 0.458\sigb & 0.552\sigb & 0.638\sigN\\
+T\"ubingen, weighted & 77 & 0.602 & 0.602\sigN & 0.613\sigN & 0.590\sigN & 0.596\sigN & 0.458\sigN & 0.545\sigN & 0.636\sigN\\
+\bottomrule
+\end{tabular}
+\end{table}

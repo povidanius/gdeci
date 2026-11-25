@@ -10,14 +10,15 @@ the table cannot drift from the benchmark it reports.
                RECI       results/reci.csv             (run_reci.py)
                RECI_poly  results/reci_poly.csv        (run_reci_poly.py)
                QPE-k      results/qpek.csv             (run_qpek.py)
+               HECI x2    results/heci.csv             (run_heci.py)
+               ROCHE      results/roche.csv            (run_roche.py)
                GDECI x2   results/per_pair.csv         (run_benchmark.py)
-               EdgeMass   results/per_pair.csv
 
 The two GDECI columns are the unnormalized Laplacian L = D - W of the paper:
 GDECI^std_avg is E / M under standardization, and GDECI is E / M under the rank
 transform.  (E alone under standardization, formerly GDECI^std_raw, is below
-chance on several benchmarks and is no longer reported.)  EdgeMass decides
-on M alone and involves no Laplacian at all.
+chance on several benchmarks and is no longer reported.)  The marginal-only
+EdgeMass control (a decision on M alone) is no longer reported either.
 
 Intervals.  Per-benchmark and Tuebingen rows are Wilson intervals at the number
 of pairs actually scored; the weighted Tuebingen row is Wilson at the effective
@@ -51,19 +52,24 @@ SEED = 0
 PANEL_A = [('QCCD', 'QCCD'), ('GRCI', 'GRCI'), ('CAM', 'CAM'),
            ('IGCI', 'IGCI'), (r'IGCI$_G$', 'IGCI_G'), ('RESIT', 'RESIT')]
 PANEL_B = [(r'\textsc{LOCI}$^{\dagger}$', 'LOCI'),
+           (r'ROCHE$^{\dagger}$', 'ROCHE'),
            (r'RECI$^{\dagger}$', 'RECI'),
            (r'RECI$^{\dagger}_{\mathrm{poly}}$', 'RECI_poly'),
            (r'QPE-k$^{\dagger}$', 'QPE_k'),
+           (r'HECI$^{\dagger}$', 'HECI'),
+           (r'HECI$^{\dagger}_{\mathrm{std}}$', 'HECI_std'),
            (r'\textsc{GDECI}$^{\mathrm{std}}_{\mathrm{avg}}$', 'Lap_std_avg'),
-           (r'\textsc{GDECI}', 'Lap_unif'),
-           (r'\emph{EdgeMass}', 'EdgeMass')]
+           (r'\textsc{GDECI}', 'Lap_unif')]
 # key -> (path relative to this directory, score column); correct when positive.
 RERUN = {'LOCI': (os.path.join('results_loci', 'loci.csv'), 'loci'),
          'RECI': (os.path.join('results', 'reci.csv'), 'reci'),
          'RECI_poly': (os.path.join('results', 'reci_poly.csv'), 'reci_poly'),
-         'QPE_k': (os.path.join('results', 'qpek.csv'), 'qpek')}
+         'QPE_k': (os.path.join('results', 'qpek.csv'), 'qpek'),
+         'HECI': (os.path.join('results', 'heci.csv'), 'heci'),
+         'HECI_std': (os.path.join('results', 'heci.csv'), 'heci_std'),
+         'ROCHE': (os.path.join('results', 'roche.csv'), 'roche')}
 BASELINE_KEYS = [k for _, k in PANEL_A]
-OURS_KEYS = ['Lap_std_avg', 'Lap_unif', 'EdgeMass']
+OURS_KEYS = ['Lap_std_avg', 'Lap_unif']
 KEYS = [k for _, k in PANEL_A + PANEL_B]
 
 
@@ -199,8 +205,8 @@ def build(macro_ci):
                  'l r ' + 'r' * len(PANEL_A), macro_ci)
     out += ['', r'\vspace{6pt}', '', '']
     out += panel(correct, PANEL_B,
-                 r'(b) rerun here $(\dagger)$, ours, and marginal-only control',
-                 'l r rrrr rr r', macro_ci, indent='  ')
+                 r'(b) rerun here $(\dagger)$ and ours',
+                 'l r rrrrrrr rr', macro_ci, indent='  ')
     out += [r'\vspace{3pt}', r'\end{table*}']
     return '\n'.join(out) + '\n'
 

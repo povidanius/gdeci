@@ -242,17 +242,22 @@ def main():
                          'how several scales would be combined, which no '
                          'reported experiment does.')
     ap.add_argument('--score', default='raw', choices=['raw', 'rayleigh'])
-    ap.add_argument('--scales', default='0.05535',
+    ap.add_argument('--scales', default=None,
                     help='comma-separated multipliers of the median bandwidth. '
                          'Every reported experiment uses a SINGLE scale; the '
-                         'default is the frozen multiplier for standardized '
-                         'marginals (0.07362 is the one for rank-transformed '
-                         'ones). Passing several is supported but is not a '
-                         'configuration any published number comes from.')
+                         'default is the frozen multiplier from bandwidth.json, '
+                         'the rank-transform one with --preprocess rank and the '
+                         'standardized-marginal one otherwise. Passing several '
+                         'is supported but is not a configuration any published '
+                         'number comes from.')
     args = ap.parse_args()
 
     device = torch.device(args.device)
-    scales = tuple(float(t) for t in args.scales.split(','))
+    if args.scales is None:
+        from bandwidth_config import load_multiplier
+        scales = (load_multiplier('rank' if args.preprocess == 'rank' else 'std'),)
+    else:
+        scales = tuple(float(t) for t in args.scales.split(','))
     pairs = load_tuebingen(args.folder, args.protocol)
 
     correct, w_correct, w_total = 0, 0.0, 0.0
