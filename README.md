@@ -100,7 +100,7 @@ root with the dependencies installed.
 
 ## Paper
 Preprint:
-
+```
 @misc{daniušis2026graphdirichletenergyfittingfree,
       title={Graph Dirichlet Energy for Fitting-Free Bivariate Causal Inference}, 
       author={Povilas Daniušis},
@@ -110,7 +110,7 @@ Preprint:
       primaryClass={cs.LG},
       url={https://arxiv.org/abs/2610.21892}, 
 }
-
+```
 Commit hash: fdbd8735a4d1c7024586b32edd923b8700b6359a (this should correspond to the experiments in the preprint)
 
 This work currently is in progress.
