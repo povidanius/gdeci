@@ -99,5 +99,19 @@ root with the dependencies installed.
 | `run_subsample_experiment.py` | the same methods plus NW(opt) on subsamples of `n = 50, 100, 200, 500` drawn from the benchmark pairs, 10 draws each, no retuning (~1 min on seven workers); answers whether GDECI's advantage depends on the sample size.  Writes `subsample_experiment/` (`summary.json`, `per_pair.csv`, `REPORT.md`) with the full-size row of Table 1 as the reference.  `subsample_experiment/make_subsample_table.py --n 100|200|500` builds the per-size tables, adding MON and POLY on the same subsamples, and `make_sample_size_figure.py` the accuracy-against-`n` figure from those tables' scores.  Both reuse the cached scores in `per_pair_n{n}_all_methods.csv`; `--rescore` recomputes them and only then checks the GDECI, NW(opt) and `R_1`-`R_4` columns pair by pair against `per_pair.csv` (~10 min per size, needs `cdt`), so rerun with it after a fresh `run_subsample_experiment.py` |
 
 ## Paper
+Preprint:
 
-Currently paper is work in progress.
+@misc{daniušis2026graphdirichletenergyfittingfree,
+      title={Graph Dirichlet Energy for Fitting-Free Bivariate Causal Inference}, 
+      author={Povilas Daniušis},
+      year={2026},
+      eprint={2610.21892},
+      archivePrefix={arXiv},
+      primaryClass={cs.LG},
+      url={https://arxiv.org/abs/2610.21892}, 
+}
+
+Commit hash: fdbd8735a4d1c7024586b32edd923b8700b6359a (this should correspond to the experiments in the preprint)
+
+This work currently is in progress.
+
